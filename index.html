@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>RRB CBT -REVISION</title>
+<style>
+    :root {
+        --bg-color: #121212;
+        --surface-color: #1e1e1e;
+        --primary-cyan: #369BFF;
+        --primary-blue: #2979ff;
+        --text-primary: #ffffff;
+        --text-secondary: #b3b3b3;
+        --border-color: #333333;
+        
+        --color-not-visited: #9e9e9e;
+        --color-not-answered: #f44336;
+        --color-answered: #4caf50;
+        --color-marked: #9c27b0;
+    }
+    
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    
+    /* 100dvh prevents mobile browser URL bars from hiding the bottom elements */
+    body { background-color: var(--bg-color); color: var(--text-primary); height: 100vh; height: 100dvh; overflow: hidden; display: flex; flex-direction: column; }
+    
+    /* Views */
+    .view { display: none; flex-direction: column; height: 100%; overflow: hidden; }
+    .view.active { display: flex; }
+    
+    /* Landing Page */
+    .landing-container { max-width: 800px; margin: auto; padding: 40px 20px; text-align: center; overflow-y: auto; }
+    .landing-container h1 { color: var(--primary-cyan); font-size: 2rem; margin-bottom: 20px; }
+    .instructions { background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 10px; padding: 25px; text-align: left; margin-bottom: 30px; line-height: 1.6; }
+    .instructions h3 { color: var(--primary-cyan); margin-bottom: 15px; }
+    .instructions ul { margin-left: 20px; }
+    .start-btn { background: var(--primary-blue); color: #fff; border: none; padding: 15px 30px; font-size: 1.2rem; font-weight: bold; border-radius: 5px; cursor: pointer; transition: 0.2s; text-transform: uppercase; }
+    .start-btn:hover { background: #1565c0; transform: scale(1.05); }
+
+    /* Header */
+    .header { background-color: var(--surface-color); border-bottom: 2px solid var(--primary-cyan); padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; z-index: 50; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+    .header h1 { font-size: 1.2rem; font-weight: 600; color: var(--primary-cyan); }
+    .timer-container { font-size: 1.2rem; font-weight: bold; background: #2a2a2a; padding: 5px 15px; border-radius: 5px; border: 1px solid var(--primary-blue); }
+    
+    /* Mobile Top Bar (Toggle Palette & Submit) */
+    .mobile-top-bar { display: none; width: 100%; flex-shrink: 0; z-index: 40; border-bottom: 1px solid var(--border-color); }
+    .mobile-top-bar button { flex: 1; padding: 12px; border: none; font-weight: bold; font-size: 0.95rem; cursor: pointer; text-transform: uppercase; }
+    .btn-toggle-top { background: #2a2a2a; color: var(--primary-cyan); border-right: 1px solid var(--border-color) !important; }
+    .btn-submit-top { background: var(--color-answered); color: #fff; }
+
+    /* Main Layout */
+    .main-container { display: flex; flex: 1; overflow: hidden; position: relative; }
+    
+    /* Quiz Left Panel */
+    .quiz-left-panel { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    
+    /* Question Scrolling Area */
+    .question-scroll-area { flex: 1; overflow-y: auto; padding: 20px; padding-bottom: 40px; }
+    .q-header { display: flex; justify-content: space-between; margin-bottom: 20px; font-weight: bold; font-size: 1.1rem; color: var(--primary-cyan); border-bottom: 1px solid var(--border-color); padding-bottom: 10px; }
+    .question-text { font-size: 1.1rem; line-height: 1.6; margin-bottom: 15px; }
+    .question-tamil { font-size: 1.1rem; line-height: 1.6; color: var(--primary-cyan); margin-bottom: 25px; }
+    
+    .options-list { display: flex; flex-direction: column; gap: 12px; }
+    .option-label { display: flex; align-items: center; padding: 12px 15px; background: #2a2a2a; border: 1px solid var(--border-color); border-radius: 8px; cursor: pointer; transition: 0.2s; }
+    .option-label:hover { border-color: var(--primary-cyan); background: #333; }
+    .option-label input { margin-right: 15px; transform: scale(1.2); accent-color: var(--primary-cyan); }
+    
+    /* Pinned Action Buttons Footer */
+    .action-buttons { flex-shrink: 0; display: flex; flex-wrap: wrap; gap: 10px; padding: 15px 20px; background: var(--surface-color); border-top: 1px solid var(--border-color); z-index: 10; box-shadow: 0 -4px 10px rgba(0,0,0,0.3); }
+    .btn { padding: 10px 15px; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; transition: 0.2s; color: #fff; text-transform: uppercase; font-size: 0.85rem; display: flex; justify-content: center; align-items: center; text-align: center; }
+    .btn-prev { background: #424242; }
+    .btn-prev:hover { background: #616161; }
+    .btn-clear { background: #f44336; }
+    .btn-clear:hover { background: #d32f2f; }
+    .btn-mark { background: var(--color-marked); }
+    .btn-mark:hover { background: #7b1fa2; }
+    .btn-save { background: var(--primary-blue); margin-left: auto; }
+    .btn-save:hover { background: #1565c0; }
+
+    /* Palette Section */
+    .palette-section { width: 320px; background: var(--surface-color); border-left: 1px solid var(--border-color); display: flex; flex-direction: column; transition: transform 0.3s ease; flex-shrink: 0; }
+    .palette-header { padding: 15px; border-bottom: 1px solid var(--border-color); font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
+    .palette-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; padding: 15px; overflow-y: auto; }
+    .q-bubble { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 0.9rem; color: #fff; background: var(--color-not-visited); border: 2px solid transparent; }
+    .q-bubble.active { border-color: var(--primary-cyan); transform: scale(1.1); box-shadow: 0 0 8px var(--primary-cyan); }
+    
+    .status-0 { background: var(--color-not-visited); color: #000; } 
+    .status-1 { background: var(--color-not-answered); } 
+    .status-2 { background: var(--color-answered); } 
+    .status-3 { background: var(--color-marked); } 
+    .status-4 { background: var(--color-marked); position: relative; } 
+    .status-4::after { content: ''; position: absolute; bottom: 2px; right: 2px; width: 8px; height: 8px; background: var(--color-answered); border-radius: 50%; border: 1px solid #fff; }
+
+    .legend { padding: 15px; font-size: 0.8rem; border-top: 1px solid var(--border-color); display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .legend-item { display: flex; align-items: center; gap: 5px; }
+    .legend-box { width: 15px; height: 15px; border-radius: 3px; }
+    .btn-submit-desktop { background: var(--color-answered); width: 100%; padding: 12px; }
+
+    /* Custom Modals (No native alerts) */
+    .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 2000; justify-content: center; align-items: center; padding: 20px; }
+    .modal-content { background: var(--surface-color); padding: 30px; border-radius: 10px; width: 100%; max-width: 500px; border: 1px solid var(--border-color); text-align: center; box-shadow: 0 5px 15px rgba(0,0,0,0.5); }
+    .modal-content h2 { color: var(--primary-cyan); margin-bottom: 20px; }
+    .modal-actions { display: flex; justify-content: center; gap: 15px; margin-top: 25px; }
+    
+    /* Results View */
+    .results-container { max-width: 900px; margin: auto; padding: 40px 20px; text-align: center; overflow-y: auto; width: 100%; }
+    .result-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin: 30px 0; }
+    .stat-box { background: #2a2a2a; padding: 20px; border-radius: 8px; border-bottom: 4px solid #666; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .stat-box.st-score { border-color: var(--primary-cyan); grid-column: span 2; }
+    .stat-box.st-correct { border-color: var(--color-answered); }
+    .stat-box.st-wrong { border-color: var(--color-not-answered); }
+    .stat-box h3 { font-size: 2.5rem; margin-bottom: 5px; }
+    .stat-box.st-score h3 { font-size: 3.5rem; color: var(--primary-cyan); }
+    
+    /* Tabbed Review Section */
+    #detailed-review-section { display: none; margin-top: 40px; }
+    .review-tabs { display: flex; gap: 10px; margin-bottom: 20px; justify-content: center; flex-wrap: wrap; }
+    .tab-btn { background: #2a2a2a; border: 1px solid var(--border-color); color: var(--text-secondary); padding: 12px 15px; border-radius: 5px; cursor: pointer; font-weight: bold; flex: 1; min-width: 110px; text-align: center; transition: 0.2s; }
+    .tab-btn:hover { background: #333; }
+    .tab-btn.active { color: #fff; border-bottom: 3px solid; }
+    .tab-btn[data-tab="correct"].active { border-color: var(--color-answered); background: rgba(76, 175, 80, 0.1); }
+    .tab-btn[data-tab="wrong"].active { border-color: var(--color-not-answered); background: rgba(244, 67, 54, 0.1); }
+    .tab-btn[data-tab="unattempted"].active { border-color: var(--color-not-visited); background: rgba(158, 158, 158, 0.1); }
+    
+    .tab-content { display: none; text-align: left; }
+    .tab-content.active { display: block; }
+    
+    .review-item { padding: 20px; background: #2a2a2a; margin-bottom: 15px; border-radius: 8px; border-left: 5px solid var(--border-color); }
+    .review-item.correct { border-left-color: var(--color-answered); }
+    .review-item.wrong { border-left-color: var(--color-not-answered); }
+    .review-item.unattempted { border-left-color: var(--color-not-visited); }
+    
+    .answer-tag { display: inline-block; padding: 4px 8px; border-radius: 4px; font-size: 0.85rem; font-weight: bold; margin-top: 10px; }
+    .tag-correct { background: rgba(76, 175, 80, 0.2); color: #81c784; border: 1px solid #4caf50; }
+    .tag-wrong { background: rgba(244, 67, 54, 0.2); color: #e57373; border: 1px solid #f44336; }
+    .tag-unattempted { background: rgba(158, 158, 158, 0.2); color: #e0e0e0; border: 1px solid #9e9e9e; }
+    
+    .explanation-box { margin-top: 12px; padding: 12px; background: #1e1e1e; border-radius: 5px; border-left: 3px solid var(--primary-cyan); font-size: 0.95rem; line-height: 1.5; color: #ddd; }
+
+    /* MOBILE SPECIFIC OVERRIDES */
+    @media (max-width: 768px) {
+        .mobile-top-bar { display: flex; }
+        .palette-section { position: absolute; top: 0; right: 0; height: 100%; transform: translateX(100%); z-index: 100; box-shadow: -5px 0 15px rgba(0,0,0,0.5); }
+        .palette-section.open { transform: translateX(0); }
+        
+        .result-grid { grid-template-columns: 1fr; }
+        .stat-box.st-score { grid-column: span 1; }
+        
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            padding: 10px;
+            padding-bottom: max(10px, env(safe-area-inset-bottom));
+        }
+        .btn-save { grid-column: span 2; margin-left: 0; padding: 15px; font-size: 1.1rem; order: 1; }
+        .btn-mark { order: 2; padding: 12px; }
+        .btn-clear { order: 3; padding: 12px; }
+        .btn-prev { grid-column: span 2; order: 4; padding: 12px; }
+    }
+</style>
+</head>
+<body>
+
+<!-- VIEW 1: Landing Page -->
+<div id="view-landing" class="view active">
+    <div class="landing-container">
+        <h1>RRB CBT: REVISION</h1>
+        <div class="instructions">
+            <h3>📝 Instructions:</h3>
+            <ul>
+                <li><strong>Total Questions:</strong> 100 (Bilingual: English & Tamil).</li>
+                <li><strong>Time Allotted:</strong> 30 Minutes.</li>
+                <li><strong>Marking Scheme:</strong> +1 mark for correct answers, <strong>-0.33 marks</strong> for incorrect answers.</li>
+                <li>Questions are shuffled automatically for every attempt.</li>
+                <li>Use the Question Palette to navigate. You can Mark questions for review.</li>
+                <li>Ensure you have a stable connection. Do not refresh the page during the exam.</li>
+            </ul>
+        </div>
+        <button class="start-btn" onclick="startQuiz()">I am ready to begin</button>
+    </div>
+</div>
+
+<!-- VIEW 2: Main Quiz -->
+<div id="view-quiz" class="view">
+    
+    <div class="header">
+        <h1>REVISION MOCK</h1>
+        <div class="timer-container" id="timer">30:00</div>
+    </div>
+
+    <!-- Mobile Explicit Top Bar -->
+    <div class="mobile-top-bar">
+        <button class="btn-toggle-top" onclick="togglePalette()">☰ Question Palette</button>
+        <button class="btn-submit-top" onclick="showSubmitConfirm()">Submit Exam</button>
+    </div>
+
+    <div class="main-container">
+        
+        <!-- Question Panel (Scrollable content + Fixed Footer) -->
+        <div class="quiz-left-panel">
+            
+            <div class="question-scroll-area">
+                <div class="q-header">
+                    <span id="q-no">Question 1</span>
+                    <span style="color: var(--text-secondary); font-size: 0.9rem;">Negative Marks: -0.33</span>
+                </div>
+                
+                <div class="question-text" id="q-text-en">Loading...</div>
+                <div class="question-tamil" id="q-text-ta">ஏற்றுகிறது...</div>
+                
+                <div class="options-list" id="options-container"></div>
+            </div>
+            
+            <!-- Fixed Action Buttons Footer -->
+            <div class="action-buttons">
+                <button class="btn btn-save" onclick="saveAndNext()">Save & Next ►</button>
+                <button class="btn btn-mark" onclick="markAndNext()">Mark & Next</button>
+                <button class="btn btn-clear" onclick="clearResponse()">Clear</button>
+                <button class="btn btn-prev" onclick="prevQuestion()">◄ Previous</button>
+            </div>
+            
+        </div>
+        
+        <!-- Collapsible Palette -->
+        <div class="palette-section" id="palette">
+            <div class="palette-header">
+                <span>Question Palette</span>
+                <button onclick="togglePalette()" class="btn btn-prev" style="padding: 5px; display: none;" id="close-palette-btn">X</button>
+            </div>
+            <div class="palette-grid" id="palette-grid"></div>
+            <div class="legend">
+                <div class="legend-item"><div class="legend-box status-2"></div> Answered</div>
+                <div class="legend-item"><div class="legend-box status-1"></div> Not Answered</div>
+                <div class="legend-item"><div class="legend-box status-0"></div> Not Visited</div>
+                <div class="legend-item"><div class="legend-box status-3"></div> Marked</div>
+                <div class="legend-item"><div class="legend-box status-4"></div> Ans & Marked</div>
+            </div>
+            <div style="padding: 15px;">
+                <button class="btn btn-submit btn-submit-desktop" onclick="showSubmitConfirm()">SUBMIT EXAM</button>
+            </div>
+        </div>
+        
+    </div>
+</div>
+
+<!-- Custom Confirmation Modal -->
+<div class="modal-overlay" id="confirm-modal">
+    <div class="modal-content">
+        <h2>Submit Exam?</h2>
+        <p>Are you sure you want to submit? You will not be able to change your answers.</p>
+        <p id="unanswered-warning" style="color: var(--color-not-answered); margin-top: 10px; font-weight: bold; display: none;"></p>
+        <div class="modal-actions">
+            <button class="btn btn-prev" onclick="closeSubmitConfirm()">No, Go Back</button>
+            <button class="btn btn-submit" style="width: auto; margin-top: 0; padding: 10px 20px;" onclick="submitExam()">Yes, Submit</button>
+        </div>
+    </div>
+</div>
+
+<!-- VIEW 3: Results & Review -->
+<div id="view-results" class="view">
+    <div class="results-container">
+        <h1 style="color: var(--primary-cyan); font-size: 2.2rem; margin-bottom: 20px;">Exam Submitted Successfully</h1>
+        
+        <div class="result-grid">
+            <div class="stat-box st-score">
+                <div>Final Score</div>
+                <h3 id="res-score">0.00</h3>
+                <div style="color: var(--text-secondary); font-size: 0.9rem;" id="out-of-text">(Out of 100)</div>
+            </div>
+            <div class="stat-box st-correct">
+                <h3 id="res-correct">0</h3>
+                <div>Correct</div>
+            </div>
+            <div class="stat-box st-wrong">
+                <h3 id="res-wrong">0</h3>
+                <div>Incorrect</div>
+            </div>
+        </div>
+        
+        <p style="font-size: 1.1rem; color: var(--text-secondary); margin-bottom: 25px;">Unattempted Questions: <strong id="res-unattempted" style="color: #fff;">0</strong></p>
+        
+        <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;" id="post-exam-actions">
+            <button class="btn btn-save" onclick="showDetailedReview()">View Detailed Review</button>
+            <button class="btn btn-prev" onclick="location.reload()">Restart Quiz</button>
+        </div>
+        
+        <!-- 3-Section Tabbed Review -->
+        <div id="detailed-review-section">
+            <h2 style="margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">Test Review</h2>
+            
+            <div class="review-tabs">
+                <button class="tab-btn" data-tab="correct" onclick="switchTab('correct')">Correct (<span id="tab-count-correct">0</span>)</button>
+                <button class="tab-btn" data-tab="wrong" onclick="switchTab('wrong')">Incorrect (<span id="tab-count-wrong">0</span>)</button>
+                <button class="tab-btn" data-tab="unattempted" onclick="switchTab('unattempted')">Unattempted (<span id="tab-count-unattempted">0</span>)</button>
+            </div>
+            
+            <div id="review-content-correct" class="tab-content"></div>
+            <div id="review-content-wrong" class="tab-content"></div>
+            <div id="review-content-unattempted" class="tab-content"></div>
+        </div>
+        
+    </div>
+</div>
+
+<script>
+
+const baseQuizData = [
+    // ================= 24 HISTORY STANDARD MCQS: GANDHIAN ERA & 1857 REVOLT (Q1 - Q24) =================
+    // Block 1 (0, 1, 2, 3)
+    // 1 (a: 0) - Gandhian Era (New)
+    {
+        qE: "What was the name of Mahatma Gandhi's mother?",
+        qT: "மகாத்மா காந்தியின் தாயாரின் பெயர் என்ன?",
+        oE: ["Putlibai Gandhi", "Kasturba Gandhi", "Anusuya Sarabhai", "Sarojini Naidu"],
+        oT: ["புத்லிபாய் காந்தி", "கஸ்தூரிபாய் காந்தி", "அனுசூயா சாராபாய்", "சரோஜினி நாயுடு"],
+        a: 0,
+        exp: "Mahatma Gandhi's parents were Putlibai Gandhi and Karamchand Gandhi (Dewan of Porbandar)."
+    },
+    // 2 (a: 1) - Gandhian Era (New)
+    {
+        qE: "In which year did Mahatma Gandhi return to India from England as a Barrister?",
+        qT: "மகாத்மா காந்தி இங்கிலாந்திலிருந்து பாரிஸ்டராக (வழக்கறிஞர்) எந்த ஆண்டு இந்தியா திரும்பினார்?",
+        oE: ["1888", "1891", "1893", "1894"],
+        oT: ["1888", "1891", "1893", "1894"],
+        a: 1,
+        exp: "Gandhi went to London in 1888 to study law and returned to India as a Barrister in 1891."
+    },
+    // 3 (a: 2) - Gandhian Era (New)
+    {
+        qE: "Between which two South African cities was Mahatma Gandhi travelling when he was thrown out of the train at Pietermaritzburg?",
+        qT: "பீட்டர்மாரிட்ஸ்பர்க் நிலையத்தில் ரயிலில் இருந்து வெளியே தள்ளப்பட்டபோது மகாத்மா காந்தி தென்னாப்பிரிக்காவின் எந்த இரு நகரங்களுக்கு இடையே பயணம் செய்துகொண்டிருந்தார்?",
+        oE: ["Johannesburg to Cape Town", "Pretoria to Johannesburg", "Durban to Pretoria", "Cape Town to Durban"],
+        oT: ["ஜோகன்னஸ்பர்க் முதல் கேப் டவுன் வரை", "பிரிட்டோரியா முதல் ஜோகன்னஸ்பர்க் வரை", "டர்பன் முதல் பிரிட்டோரியா வரை", "கேப் டவுன் முதல் டர்பன் வரை"],
+        a: 2,
+        exp: "Gandhi was travelling from Durban to Pretoria with a valid first-class ticket when he was thrown out at Pietermaritzburg station."
+    },
+    // 4 (a: 3) - Gandhian Era (New)
+    {
+        qE: "Which two leaders co-founded the Banaras Hindu University (BHU), where Gandhi made his first public appearance in India in 1916?",
+        qT: "1916-இல் காந்தி தனது முதல் பொது நிகழ்ச்சியில் பங்கேற்ற பனாரஸ் இந்து பல்கலைக்கழகத்தை இணைந்து நிறுவிய இரு தலைவர்கள் யார்?",
+        oE: ["Gopal Krishna Gokhale and Bal Gangadhar Tilak", "Motilal Nehru and C. R. Das", "Lala Lajpat Rai and B. C. Pal", "Madan Mohan Malaviya and Annie Besant"],
+        oT: ["கோபால கிருஷ்ண கோகலே மற்றும் பால கங்காதர திலகர்", "மோதிலால் நேரு மற்றும் சி. ஆர். தாஸ்", "லாலா லஜபதி ராய் மற்றும் பி. சி. பால்", "மதன் மோகன் மாளவியா மற்றும் அன்னி பெசன்ட்"],
+        a: 3,
+        exp: "BHU was founded by Madan Mohan Malaviya (who also founded Hindu Mahasabha in 1915) and Annie Besant."
+    },
+
+    // Block 2 (2, 0, 3, 1)
+    // 5 (a: 2) - Gandhian Era (New)
+    {
+        qE: "Which of the following leaders was NOT among Mahatma Gandhi's associates during the Champaran Satyagraha of 1917?",
+        qT: "1917 சம்பாரண் சத்தியாகிரகத்தின் போது மகாத்மா காந்தியின் கூட்டாளிகளில் இல்லாதவர் யார்?",
+        oE: ["Rajendra Prasad", "Mazhar-ul-Haq", "Baba Ramchandra", "J. B. Kripalani"],
+        oT: ["ராஜேந்திர பிரசாத்", "மசார்-உல்-ஹக்", "பாபா ராமச்சந்திரா", "ஜே. பி. கிருபளானி"],
+        a: 2,
+        exp: "Rajendra Prasad, Mazhar-ul-Haq, and J. B. Kripalani were Gandhi's associates in Champaran; Baba Ramchandra led the Awadh Kisan Movement in 1920."
+    },
+    // 6 (a: 0) - Gandhian Era (New)
+    {
+        qE: "The 1918 Ahmedabad Mill Strike was sparked after mill owners discontinued which allowance?",
+        qT: "ஆலை உரிமையாளர்கள் எந்தப் படியை நிறுத்தியதைத் தொடர்ந்து 1918 அகமதாபாத் ஆலை வேலைநிறுத்தம் வெடித்தது?",
+        oE: ["Plague Bonus", "Dearness Allowance", "Harvest Bonus", "Housing Allowance"],
+        oT: ["பிளேக் போனஸ்", "அகவிலைப்படி", "அறுவடை போனஸ்", "வீட்டு வாடகைப் படி"],
+        a: 0,
+        exp: "Mill owners stopped the Plague Bonus while workers demanded a 50% wage hike; after Gandhi's hunger strike, it was settled at 35%."
+    },
+    // 7 (a: 3) - Gandhian Era (New)
+    {
+        qE: "Under the Government of India Act, 1919, separate electorates were extended to which communities?",
+        qT: "1919 இந்திய அரசுச் சட்டத்தின் கீழ் தனித் தொகுதி முறை எந்தச் சமூகங்களுக்கு நீட்டிக்கப்பட்டது?",
+        oE: ["Only Muslims", "Depressed Classes and Women", "Parsis and Jains", "Anglo-Indians and Christians"],
+        oT: ["முஸ்லிம்கள் மட்டும்", "ஒடுக்கப்பட்ட வகுப்பினர் மற்றும் பெண்கள்", "பார்சிகள் மற்றும் சமணர்கள்", "ஆங்கிலோ-இந்தியர்கள் மற்றும் கிறிஸ்தவர்கள்"],
+        a: 3,
+        exp: "The Montagu-Chelmsford Reforms (1919) extended separate electorates to Anglo-Indians and Christians."
+    },
+    // 8 (a: 1) - Gandhian Era (New)
+    {
+        qE: "Who were the three Indian members included in the 1919 Hunter Commission?",
+        qT: "1919 ஹண்டர் கமிஷனில் இடம்பெற்றிருந்த மூன்று இந்திய உறுப்பினர்கள் யார்?",
+        oE: ["Motilal Nehru, C. R. Das, and M. A. Ansari", "Harilal Setalvad, Pt. Jagat Narayan, and Sardar Sahibjada Sultan Ahmad", "Rajendra Prasad, Vallabhbhai Patel, and Ajmal Khan", "Saifuddin Kitchlew, Dr. Satyapal, and Hasrat Mohani"],
+        oT: ["மோதிலால் நேரு, சி. ஆர். தாஸ் மற்றும் எம். ஏ. அன்சாரி", "ஹரிலால் செதல்வாட், பண்டிட் ஜகத் நாராயண் மற்றும் சர்தார் சாஹிப்ஜாதா சுல்தான் அகமது", "ராஜேந்திர பிரசாத், வல்லபாய் படேல் மற்றும் அஜ்மல் கான்", "சைபுதீன் கிச்லு, டாக்டர் சத்யபால் மற்றும் ஹஸ்ரத் மோகானி"],
+        a: 1,
+        exp: "The three Indian members of the Hunter Commission were Harilal Setalvad, Pt. Jagat Narayan, and Sardar Sahibjada Sultan Ahmad."
+    },
+
+    // Block 3 (1, 3, 0, 2)
+    // 9 (a: 1) - Gandhian Era (New)
+    {
+        qE: "In which year were Udham Singh's remains exhumed from London and repatriated to India?",
+        qT: "உதம் சிங்கின் அஸ்தி லண்டனிலிருந்து தோண்டி எடுக்கப்பட்டு எந்த ஆண்டு இந்தியாவிற்குக் கொண்டுவரப்பட்டது?",
+        oE: ["1947", "1974", "1962", "1950"],
+        oT: ["1947", "1974", "1962", "1950"],
+        a: 1,
+        exp: "Udham Singh was hanged in 1940 for assassinating Michael O'Dwyer; his remains were repatriated to India in 1974."
+    },
+    // 10 (a: 3) - Gandhian Era (New)
+    {
+        qE: "In which region did the Mappila (Moplah) Revolt of 1921 take place during the Non-Cooperation Movement?",
+        qT: "ஒத்துழையாமை இயக்கத்தின் போது 1921-ஆம் ஆண்டின் மாப்பிள்ளை (மோப்ளா) கிளர்ச்சி எந்தப் பகுதியில் நடைபெற்றது?",
+        oE: ["Awadh, Uttar Pradesh", "Champaran, Bihar", "Bardoli, Gujarat", "Malabar, Kerala"],
+        oT: ["அவத், உத்தரப் பிரதேசம்", "சம்பாரண், பீகார்", "பர்தோலி, குஜராத்", "மலபார், கேரளா"],
+        a: 3,
+        exp: "The Mappila (Moplah) Revolt of 1921 took place in Malabar, Kerala, where Muslim peasants rose against feudal lords."
+    },
+    // 11 (a: 0) - Gandhian Era (New)
+    {
+        qE: "Following the suspension of the Non-Cooperation Movement in 1922, for how many years was Mahatma Gandhi sentenced to prison?",
+        qT: "1922-இல் ஒத்துழையாமை இயக்கம் நிறுத்தப்பட்டதைத் தொடர்ந்து மகாத்மா காந்திக்கு எத்தனை ஆண்டுகள் சிறைத்தண்டனை விதிக்கப்பட்டது?",
+        oE: ["6 years", "2 years", "4 years", "10 years"],
+        oT: ["6 ஆண்டுகள்", "2 ஆண்டுகள்", "4 ஆண்டுகள்", "10 ஆண்டுகள்"],
+        a: 0,
+        exp: "Mahatma Gandhi was arrested in March 1922 and sentenced to 6 years in jail."
+    },
+    // 12 (a: 2) - Gandhian Era (New)
+    {
+        qE: "What was the slogan describing the Swarajists' (Pro-Changers') strategy toward the British legislative councils?",
+        qT: "பிரிட்டிஷ் சட்டமன்றங்களை நோக்கிய சுயராஜ்யவாதிகளின் (மாற்றம் விரும்புவோர்) வியூகத்தை விவரித்த முழக்கம் எது?",
+        oE: ["Do or Die", "Boycott and Burn", "End or Mend", "Swaraj is my birthright"],
+        oT: ["செய் அல்லது செத்து மடி", "புறக்கணித்து எரி", "முடிவுக்குக் கொண்டுவா அல்லது திருத்து", "சுயராஜ்யம் எனது பிறப்புரிமை"],
+        a: 2,
+        exp: "The Pro-Changers (Swarajists) led by C. R. Das and Motilal Nehru followed the 'End or Mend' ideology to oppose the British from within the councils."
+    },
+
+    // Block 4 (3, 2, 1, 0)
+    // 13 (a: 3) - 1857 Revolt (New)
+    {
+        qE: "Which state was annexed under the Doctrine of Lapse in 1852, right before Jhansi (1853)?",
+        qT: "ஜான்சிக்கு (1853) சற்று முன்பாக 1852-ஆம் ஆண்டு வாரிசு இழப்புக் கொள்கையின் கீழ் இணைக்கப்பட்ட சமஸ்தானம் எது?",
+        oE: ["Satara", "Sambalpur", "Nagpur", "Udaipur"],
+        oT: ["சதாரா", "சம்பல்பூர்", "நாக்பூர்", "உதய்பூர்"],
+        a: 3,
+        exp: "The Doctrine of Lapse annexation sequence was Satara (1848), Jaitpur & Sambalpur (1849), Udaipur (1852), Jhansi (1853), and Nagpur (1854)."
+    },
+    // 14 (a: 2) - 1857 Revolt (New)
+    {
+        qE: "What technical feature inside the barrel of the 1853 Enfield Rifle made it more accurate and gave it a greater range than the Brown Bess?",
+        qT: "பிரவுன் பெஸ் துப்பாக்கியை விட 1853 என்ஃபீல்டு துப்பாக்கிக்கு அதிக துல்லியத்தையும் தூரத்தையும் கொடுத்த அதன் குழாய்க்குள் இருந்த தொழில்நுட்ப அம்சம் எது?",
+        oE: ["Flintlock ignition", "Double barrel", "Rifling", "Smooth-bore design"],
+        oT: ["ஃபிளிண்ட்லாக் பற்றவைப்பு", "இரட்டைக் குழாய்", "ரைஃபிளிங் (உள்வரிப் பள்ளங்கள்)", "மென்மையான உட்குழாய் வடிவமைப்பு"],
+        a: 2,
+        exp: "The 'rifling' on the inside of the Enfield Rifle's barrel made shots more accurate and increased range compared to the smooth-bore Brown Bess."
+    },
+    // 15 (a: 1) - 1857 Revolt (New)
+    {
+        qE: "On which date did Mangal Pandey attack British officers at Barrackpore?",
+        qT: "பராக்பூரில் மங்கள் பாண்டே பிரிட்டிஷ் அதிகாரிகளை எந்தத் தேதியில் தாக்கினார்?",
+        oE: ["8 April 1857", "29 March 1857", "9 May 1857", "10 May 1857"],
+        oT: ["ஏப்ரல் 8, 1857", "மார்ச் 29, 1857", "மே 9, 1857", "மே 10, 1857"],
+        a: 1,
+        exp: "Mangal Pandey (34th Bengal Native Infantry) attacked British officers on 29 March 1857 and was hanged on 8 April 1857."
+    },
+    // 16 (a: 0) - 1857 Revolt (New)
+    {
+        qE: "Alongside Maulvi Ahmadullah Shah, who co-led the Indian rebels to victory against Henry Lawrence in the Battle of Chinhat (1857)?",
+        qT: "1857 சின்ஹாட் போரில் ஹென்றி லாரன்ஸுக்கு எதிராக மௌல்வி அகமதுல்லா ஷாவுடன் இணைந்து இந்தியப் புரட்சியாளர்களை வழிநடத்தியவர் யார்?",
+        oE: ["Barkat Ahmad", "General Bakht Khan", "Tantia Tope", "Kunwar Singh"],
+        oT: ["பர்கத் அகமது", "ஜெனரல் பக்த் கான்", "தாந்தியா தோபே", "குன்வர் சிங்"],
+        a: 0,
+        exp: "In the Battle of Chinhat (1857), Indian rebels led by Maulvi Ahmadullah Shah and Barkat Ahmad defeated British forces led by Henry Lawrence."
+    },
+
+    // Block 5 (0, 2, 1, 3)
+    // 17 (a: 0) - 1857 Revolt (New)
+    {
+        qE: "Which of the following was NOT a major reason for the failure of the Revolt of 1857?",
+        qT: "பின்வருவனவற்றில் எது 1857 புரட்சியின் தோல்விக்கு முக்கியக் காரணமாக இல்லை?",
+        oE: ["Total absence of participation from North India", "Limited territorial base", "Lack of coordination and unified leadership", "Lack of a forward-looking political perspective"],
+        oT: ["வட இந்தியாவிலிருந்து பங்கேற்பு முற்றிலும் இல்லாதது", "வரையறுக்கப்பட்ட பிராந்திய பரப்பளவு", "ஒருங்கிணைப்பு மற்றும் ஒருங்கிணைந்த தலைமை இல்லாதது", "முற்போக்கான அரசியல் பார்வை இல்லாதது"],
+        a: 0,
+        exp: "The revolt was concentrated mostly in North India, so 'total absence of participation from North India' is incorrect."
+    },
+    // 18 (a: 2) - 1857 Revolt (New)
+    {
+        qE: "Which state was annexed in 1854 as the final major annexation listed under Lord Dalhousie's Doctrine of Lapse?",
+        qT: "டல்ஹௌசி பிரபுவின் வாரிசு இழப்புக் கொள்கையின் கீழ் 1854-இல் இணைக்கப்பட்ட முக்கிய சமஸ்தானம் எது?",
+        oE: ["Satara", "Jhansi", "Nagpur", "Udaipur"],
+        oT: ["சதாரா", "ஜான்சி", "நாக்பூர்", "உதய்பூர்"],
+        a: 2,
+        exp: "Nagpur was annexed in 1854 under the Doctrine of Lapse."
+    },
+    // 19 (a: 1) - 1857 & Pre-1857 (New)
+    {
+        qE: "Which tribe is noted as the third largest tribe in India, settled in the Damin-i-Koh region of Jharkhand?",
+        qT: "ஜார்க்கண்டின் தாமின்-இ-கோ பகுதியில் குடியேற்றப்பட்ட, இந்தியாவின் மூன்றாவது பெரிய பழங்குடியினம் எது?",
+        oE: ["Pahariya", "Santhal", "Munda", "Gadkari"],
+        oT: ["பஹாரியா", "சந்தால்", "முண்டா", "கட்கரி"],
+        a: 1,
+        exp: "The Santhals are the 3rd largest tribe in India; the Rajmahal Hills area was demarcated as Damin-i-Koh for them in 1832."
+    },
+    // 20 (a: 3) - 1857 & Pre-1857 (New)
+    {
+        qE: "In which year did the American Civil War end, causing Indian cotton prices to crash and triggering severe debt among Deccan farmers?",
+        qT: "அமெரிக்க உள்நாட்டுப் போர் எந்த ஆண்டு முடிவடைந்து இந்தியப் பருத்தி விலை வீழ்ச்சியடையவும், தக்காண விவசாயிகள் கடனில் சிக்கவும் காரணமானது?",
+        oE: ["1857", "1859", "1861", "1865"],
+        oT: ["1857", "1859", "1861", "1865"],
+        a: 3,
+        exp: "The American Civil War ended in 1865, restoring American cotton supply to Britain and crashing cotton prices in India."
+    },
+
+    // Block 6 (1, 0, 3, 2)
+    // 21 (a: 1) - 1857 & Post-1857 (New)
+    {
+        qE: "In which year was the Deccan Riots Commission set up to investigate the causes of the 1875 Deccan Revolt?",
+        qT: "1875 தக்காணப் புரட்சியின் காரணங்களை விசாரிக்க தக்காணக் கலவர ஆணையம் எந்த ஆண்டு அமைக்கப்பட்டது?",
+        oE: ["1875", "1878", "1879", "1881"],
+        oT: ["1875", "1878", "1879", "1881"],
+        a: 1,
+        exp: "The Deccan Riots Commission was set up in 1878, leading to the Deccan Agriculturists' Relief Act of 1879."
+    },
+    // 22 (a: 0) - 1857 Revolt (Revised)
+    {
+        qE: "Who was the nominal leader of the 1857 Revolt in Delhi before being exiled to Rangoon?",
+        qT: "ரங்கூனுக்கு நாடு கடத்தப்படுவதற்கு முன்பு டெல்லியில் 1857 புரட்சியின் பெயரளவுத் தலைவராக இருந்தவர் யார்?",
+        oE: ["Bahadur Shah Zafar II", "Mirza Wajid Ali Shah", "Nana Saheb", "Kunwar Singh"],
+        oT: ["இரண்டாம் பகதூர் ஷா ஜாபர்", "மிர்சா வாஜித் அலி ஷா", "நானா சாகிப்", "குன்வர் சிங்"],
+        a: 0,
+        exp: "Bahadur Shah Zafar II, the last Mughal ruler, was the nominal leader in Delhi and was exiled to Rangoon."
+    },
+    // 23 (a: 3) - Gandhian Era (New)
+    {
+        qE: "In which year did Chittaranjan Das (Deshbandhu), President of the Swaraj Party, pass away?",
+        qT: "சுயராஜ்ய கட்சியின் தலைவரான சித்தரஞ்சன் தாஸ் (தேசபந்து) எந்த ஆண்டு காலமானார்?",
+        oE: ["1922", "1923", "1924", "1925"],
+        oT: ["1922", "1923", "1924", "1925"],
+        a: 3,
+        exp: "Chittaranjan Das (Deshbandhu) passed away in 1925."
+    },
+    // 24 (a: 2) - Gandhian Era (New)
+    {
+        qE: "What is the title of Mahatma Gandhi's famous autobiography?",
+        qT: "மகாத்மா காந்தியின் புகழ்பெற்ற சுயசரிதையின் தலைப்பு என்ன?",
+        oE: ["Hind Swaraj", "Indian Opinion", "The Story of My Experiments with Truth", "Unto This Last"],
+        oT: ["ஹிந்த் ஸ்வராஜ்", "இந்தியன் ஒப்பீனியன்", "சத்திய சோதனை", "அன்டோ திஸ் லாஸ்ட்"],
+        a: 2,
+        exp: "Mahatma Gandhi's autobiography is titled 'The Story of My Experiments with Truth'."
+    },
+
+    // ================= 24 POLITY STANDARD MCQS: AMENDMENTS, SOURCES & MAKING (Q25 - Q48) =================
+    // Block 7 (3, 1, 2, 0)
+    // 25 (a: 3) - Amendments (New)
+    {
+        qE: "Which Constitutional Amendment Act of 1967 included Sindhi in the 8th Schedule of the Indian Constitution?",
+        qT: "1967-ஆம் ஆண்டின் எந்த அரசியலமைப்புத் திருத்தச் சட்டம் சிந்தி மொழியை 8வது அட்டவணையில் சேர்த்தது?",
+        oE: ["7th Amendment Act", "31st Amendment Act", "71st Amendment Act", "21st Amendment Act"],
+        oT: ["7வது திருத்தச் சட்டம்", "31வது திருத்தச் சட்டம்", "71வது திருத்தச் சட்டம்", "21வது திருத்தச் சட்டம்"],
+        a: 3,
+        exp: "The 21st Amendment Act, 1967 added Sindhi to the 8th Schedule."
+    },
+    // 26 (a: 1) - Amendments (New)
+    {
+        qE: "Which Constitutional Amendment Act of 1972 raised the number of Lok Sabha seats from 525 to 545?",
+        qT: "1972-ஆம் ஆண்டின் எந்த அரசியலமைப்புத் திருத்தச் சட்டம் மக்களவை இடங்களின் எண்ணிக்கையை 525-லிருந்து 545 ஆக உயர்த்தியது?",
+        oE: ["21st Amendment Act", "31st Amendment Act", "35th Amendment Act", "42nd Amendment Act"],
+        oT: ["21வது திருத்தச் சட்டம்", "31வது திருத்தச் சட்டம்", "35வது திருத்தச் சட்டம்", "42வது திருத்தச் சட்டம்"],
+        a: 1,
+        exp: "The 31st Amendment Act, 1972 increased the strength of the Lok Sabha from 525 to 545 seats."
+    },
+    // 27 (a: 2) - Amendments (New)
+    {
+        qE: "Which Amendment Act created a multi-member National Commission for Scheduled Castes and Scheduled Tribes in 1990?",
+        qT: "1990-ஆம் ஆண்டு பல உறுப்பினர்களைக் கொண்ட தேசிய பட்டியலின மற்றும் பழங்குடியினர் ஆணையத்தை உருவாக்கிய திருத்தச் சட்டம் எது?",
+        oE: ["61st Amendment Act", "69th Amendment Act", "65th Amendment Act", "73rd Amendment Act"],
+        oT: ["61வது திருத்தச் சட்டம்", "69வது திருத்தச் சட்டம்", "65வது திருத்தச் சட்டம்", "73வது திருத்தச் சட்டம்"],
+        a: 2,
+        exp: "The 65th Amendment Act, 1990 created a multi-member National Commission for SCs and STs."
+    },
+    // 28 (a: 0) - Amendments (New)
+    {
+        qE: "Which four languages were added to the 8th Schedule by the 92nd Amendment Act, 2003, bringing the total to 22?",
+        qT: "2003-ஆம் ஆண்டின் 92வது திருத்தச் சட்டத்தால் 8வது அட்டவணையில் சேர்க்கப்பட்டு மொத்த மொழிகளின் எண்ணிக்கையை 22 ஆக உயர்த்திய நான்கு மொழிகள் எவை?",
+        oE: ["Bodo, Dogri, Maithili, and Santali", "Konkani, Manipuri, Nepali, and Sindhi", "Bodo, Konkani, Maithili, and Nepali", "Dogri, Manipuri, Santali, and Sindhi"],
+        oT: ["போடோ, டோக்ரி, மைதிலி மற்றும் சந்தாலி", "கொங்கனி, மணிப்பூரி, நேபாளி மற்றும் சிந்தி", "போடோ, கொங்கனி, மைதிலி மற்றும் நேபாளி", "டோக்ரி, மணிப்பூரி, சந்தாலி மற்றும் சிந்தி"],
+        a: 0,
+        exp: "The 92nd Amendment Act, 2003 added Bodo, Dogri, Maithili, and Santali to the 8th Schedule."
+    },
+
+    // Block 8 (2, 3, 0, 1)
+    // 29 (a: 2) - Amendments (New)
+    {
+        qE: "Which Constitutional Amendment Act of 2012 gave constitutional status and protection to co-operative societies?",
+        qT: "2012-ஆம் ஆண்டின் எந்த அரசியலமைப்புத் திருத்தச் சட்டம் கூட்டுறவு சங்கங்களுக்கு அரசியலமைப்பு அந்தஸ்தையும் பாதுகாப்பையும் வழங்கியது?",
+        oE: ["91st Amendment Act", "92nd Amendment Act", "97th Amendment Act", "99th Amendment Act"],
+        oT: ["91வது திருத்தச் சட்டம்", "92வது திருத்தச் சட்டம்", "97வது திருத்தச் சட்டம்", "99வது திருத்தச் சட்டம்"],
+        a: 2,
+        exp: "The 97th Amendment Act, 2012 granted constitutional status and protection to co-operative societies."
+    },
+    // 30 (a: 3) - Amendments (New)
+    {
+        qE: "Which Amendment Act of 2015 gave effect to the exchange of certain territories between India and Bangladesh?",
+        qT: "இந்தியா மற்றும் வங்காளதேசத்திற்கு இடையே சில பகுதிகளைப் பரிமாறிக்கொள்ள வழிவகுத்த 2015-ஆம் ஆண்டின் திருத்தச் சட்டம் எது?",
+        oE: ["99th Amendment Act", "101st Amendment Act", "102nd Amendment Act", "100th Amendment Act"],
+        oT: ["99வது திருத்தச் சட்டம்", "101வது திருத்தச் சட்டம்", "102வது திருத்தச் சட்டம்", "100வது திருத்தச் சட்டம்"],
+        a: 3,
+        exp: "The 100th Amendment Act, 2015 implemented the Land Boundary Agreement exchanging territories between India and Bangladesh."
+    },
+    // 31 (a: 0) - Amendments (New)
+    {
+        qE: "Which Amendment Act of 2021 restored state governments' power to prepare the Socially and Educationally Backward Classes (SEBC) list?",
+        qT: "சமூக மற்றும் கல்வியில் பின்தங்கிய வகுப்பினர் (SEBC) பட்டியலைத் தயாரிக்கும் மாநில அரசுகளின் அதிகாரத்தை மீட்டெடுத்த 2021 திருத்தச் சட்டம் எது?",
+        oE: ["105th Amendment Act", "103rd Amendment Act", "104th Amendment Act", "106th Amendment Act"],
+        oT: ["105வது திருத்தச் சட்டம்", "103வது திருத்தச் சட்டம்", "104வது திருத்தச் சட்டம்", "106வது திருத்தச் சட்டம்"],
+        a: 0,
+        exp: "The 105th Amendment Act, 2021 restored states' power to identify and maintain their own SEBC lists."
+    },
+    // 32 (a: 1) - Amendments (New)
+    {
+        qE: "Which Part containing Articles 323A and 323B dealing with Tribunals was added by the 42nd Amendment Act, 1976?",
+        qT: "1976-ஆம் ஆண்டின் 42வது திருத்தச் சட்டத்தால் தீர்ப்பாயங்கள் தொடர்பான பிரிவுகள் 323A மற்றும் 323B கொண்ட எந்தப் பகுதி சேர்க்கப்பட்டது?",
+        oE: ["Part IX-A", "Part XIV-A", "Part IV-A", "Part XXI"],
+        oT: ["பகுதி IX-A", "பகுதி XIV-A", "பகுதி IV-A", "பகுதி XXI"],
+        a: 1,
+        exp: "The 42nd Amendment Act added Part XIV-A (Articles 323A and 323B) dealing with Administrative Tribunals and Tribunals for other matters."
+    },
+
+    // Block 9 (0, 3, 2, 1)
+    // 33 (a: 0) - Sources (New)
+    {
+        qE: "From which country's constitution did India borrow 'Freedom of trade, commerce, and intercourse'?",
+        qT: "'வணிகம், வர்த்தகம் மற்றும் போக்குவரத்து சுதந்திரம்' என்ற அம்சத்தை இந்தியா எந்த நாட்டின் அரசியலமைப்பிலிருந்து பெற்றது?",
+        oE: ["Australia", "Canada", "United States", "United Kingdom"],
+        oT: ["ஆஸ்திரேலியா", "கனடா", "அமெரிக்கா", "இங்கிலாந்து"],
+        a: 0,
+        exp: "Australia is the source of the Concurrent List, freedom of trade/commerce/intercourse, language of the Preamble, and joint sitting of Parliament."
+    },
+    // 34 (a: 3) - Sources (New)
+    {
+        qE: "From which country did India borrow the 'Method of election of the President'?",
+        qT: "'குடியரசுத் தலைவர் தேர்தல் முறை' என்ற அம்சத்தை இந்தியா எந்த நாட்டிலிருந்து பெற்றது?",
+        oE: ["United States", "United Kingdom", "South Africa", "Ireland"],
+        oT: ["அமெரிக்கா", "இங்கிலாந்து", "தென்னாப்பிரிக்கா", "அயர்லாந்து"],
+        a: 3,
+        exp: "Ireland is the source of DPSP, nomination of members to the Rajya Sabha, and the method of election of the President."
+    },
+    // 35 (a: 2) - Sources (New)
+    {
+        qE: "The procedure for the removal of Supreme Court and High Court judges was borrowed from which country?",
+        qT: "உச்ச நீதிமன்ற மற்றும் உயர் நீதிமன்ற நீதிபதிகளைப் பதவி நீக்கம் செய்யும் நடைமுறை எந்த நாட்டிலிருந்து பெறப்பட்டது?",
+        oE: ["United Kingdom", "Canada", "United States", "Japan"],
+        oT: ["இங்கிலாந்து", "கனடா", "அமெரிக்கா", "ஜப்பான்"],
+        a: 2,
+        exp: "The US Constitution is the source of Fundamental Rights, Judicial Review, Impeachment of President, removal of SC/HC judges, and post of Vice-President."
+    },
+    // 36 (a: 1) - Sources (New)
+    {
+        qE: "Parliamentary privilege, Cabinet system, and Legislative procedure in the Indian Constitution were borrowed from which country?",
+        qT: "நாடாளுமன்றச் சிறப்புரிமை, அமைச்சரவை முறை மற்றும் சட்டமன்ற நடைமுறை ஆகியவை எந்த நாட்டிலிருந்து பெறப்பட்டன?",
+        oE: ["Australia", "United Kingdom", "Ireland", "France"],
+        oT: ["ஆஸ்திரேலியா", "இங்கிலாந்து", "அயர்லாந்து", "பிரான்ஸ்"],
+        a: 1,
+        exp: "The UK is the source of Parliamentary government, Parliamentary privilege, Legislative procedure, Bicameralism, Rule of Law, Single Citizenship, Cabinet system, and Writs."
+    },
+
+    // Block 10 (1, 2, 0, 3)
+    // 37 (a: 1) - Sources (New)
+    {
+        qE: "The concept of a 'Federation with a strong Centre (Quasi-Federal)' was borrowed from which country?",
+        qT: "'வலுவான மத்திய அரசுடன் கூடிய கூட்டாட்சி' என்ற கருத்து எந்த நாட்டிலிருந்து பெறப்பட்டது?",
+        oE: ["United States", "Canada", "Australia", "Germany"],
+        oT: ["அமெரிக்கா", "கனடா", "ஆஸ்திரேலியா", "ஜெர்மனி"],
+        a: 1,
+        exp: "Canada is the source of a federation with a strong Centre, residuary powers in the Centre, appointment of state governors by the Centre, and advisory jurisdiction of the SC."
+    },
+    // 38 (a: 2) - Sources (Revised)
+    {
+        qE: "From which country did India borrow the provision for 'Amendments in the Constitution'?",
+        qT: "'அரசியலமைப்புத் திருத்த நடைமுறை' என்ற அம்சத்தை இந்தியா எந்த நாட்டிலிருந்து பெற்றது?",
+        oE: ["Ireland", "Germany", "South Africa", "Japan"],
+        oT: ["அயர்லாந்து", "ஜெர்மனி", "தென்னாப்பிரிக்கா", "ஜப்பான்"],
+        a: 2,
+        exp: "South Africa is the source of constitutional amendments and the election of members of the Rajya Sabha."
+    },
+    // 39 (a: 0) - Sources (Revised)
+    {
+        qE: "Which country is the source of 'Fundamental Duties' in the Indian Constitution?",
+        qT: "இந்திய அரசியலமைப்பில் உள்ள 'அடிப்படைக் கடமைகள்' எந்த நாட்டிலிருந்து பெறப்பட்டன?",
+        oE: ["USSR", "France", "Germany", "Ireland"],
+        oT: ["சோவியத் யூனியன்", "பிரான்ஸ்", "ஜெர்மனி", "அயர்லாந்து"],
+        a: 0,
+        exp: "Fundamental Duties and the ideals of social, economic, and political justice in the Preamble were borrowed from the USSR (Russia)."
+    },
+    // 40 (a: 3) - Sources (Revised)
+    {
+        qE: "The concept of 'Procedure Established by Law' was borrowed from which country?",
+        qT: "'சட்டத்தால் நிறுவப்பட்ட நடைமுறை' என்ற கருத்து எந்த நாட்டிலிருந்து பெறப்பட்டது?",
+        oE: ["United Kingdom", "United States", "Germany", "Japan"],
+        oT: ["இங்கிலாந்து", "அமெரிக்கா", "ஜெர்மனி", "ஜப்பான்"],
+        a: 3,
+        exp: "'Procedure Established by Law' was borrowed from Japan."
+    },
+
+    // Block 11 (2, 0, 1, 3)
+    // 41 (a: 2) - Making of Constitution (New)
+    {
+        qE: "Out of the 389 original members of the Constituent Assembly, how many seats were allotted to the British Provinces?",
+        qT: "அரசியலமைப்பு நிர்ணய சபையின் 389 ஆரம்ப உறுப்பினர்களில் பிரிட்டிஷ் மாகாணங்களுக்கு எத்தனை இடங்கள் ஒதுக்கப்பட்டன?",
+        oE: ["211", "229", "292", "299"],
+        oT: ["211", "229", "292", "299"],
+        a: 2,
+        exp: "The 389 seats comprised 292 from British Provinces, 4 from Chief Commissioners' Provinces, and 93 from Princely States."
+    },
+    // 42 (a: 0) - Making of Constitution (New)
+    {
+        qE: "Which three Articles are associated with the Supreme Court's power of Judicial Review in India?",
+        qT: "இந்தியாவில் உச்ச நீதிமன்றத்தின் நீதித்துறை மறுஆய்வு அதிகாரத்துடன் தொடர்புடைய மூன்று பிரிவுகள் எவை?",
+        oE: ["Articles 12, 32, and 136", "Articles 5, 6, and 7", "Articles 324, 366, and 367", "Articles 391, 392, and 393"],
+        oT: ["பிரிவுகள் 12, 32 மற்றும் 136", "பிரிவுகள் 5, 6 மற்றும் 7", "பிரிவுகள் 324, 366 மற்றும் 367", "பிரிவுகள் 391, 392 மற்றும் 393"],
+        a: 0,
+        exp: "The Supreme Court's Judicial Review is linked with Articles 12, 32, and 136."
+    },
+    // 43 (a: 1) - Making of Constitution (New)
+    {
+        qE: "Who decorated and beautified the original English version of the Indian Constitution?",
+        qT: "இந்திய அரசியலமைப்பின் அசல் ஆங்கிலப் பதிப்பை அலங்கரித்து அழகுபடுத்தியவர்கள் யார்?",
+        oE: ["Prem Behari Raizada and Vasant Krishan Vaidya", "Nand Lal Bose and B. R. Sinha", "Pingali Venkayya and Dinanath Bhargava", "S. N. Mukherjee and H. V. R. Iyengar"],
+        oT: ["பிரேம் பிஹாரி ரைசாதா மற்றும் வசந்த் கிருஷ்ணன் வைத்யா", "நந்தலால் போஸ் மற்றும் பி. ஆர். சின்ஹா", "பிங்காலி வெங்கய்யா மற்றும் தீனநாத் பார்கவா", "எஸ். என். முகர்ஜி மற்றும் எச். வி. ஆர். ஐயங்கார்"],
+        a: 1,
+        exp: "Prem Behari Raizada was the calligrapher, while Nand Lal Bose and B. R. Sinha decorated and beautified the Constitution."
+    },
+    // 44 (a: 3) - Making of Constitution (New)
+    {
+        qE: "Which of the following countries has an unwritten constitution?",
+        qT: "பின்வரும் எந்த நாடு எழுதப்படாத அரசியலமைப்பைக் கொண்டுள்ளது?",
+        oE: ["United States", "India", "Switzerland", "Saudi Arabia"],
+        oT: ["அமெரிக்கா", "இந்தியா", "சுவிட்சர்லாந்து", "சவுதி அரேபியா"],
+        a: 3,
+        exp: "The UK, China, New Zealand, Israel, and Saudi Arabia are examples of countries with unwritten constitutions."
+    },
+
+    // Block 12 (3, 0, 2, 1)
+    // 45 (a: 3) - Making of Constitution (New)
+    {
+        qE: "Which country practices 'Direct Democracy', where citizens participate directly in constitutional amendments through a popular vote system?",
+        qT: "மக்கள் வாக்கெடுப்பு மூலம் அரசியலமைப்புத் திருத்தங்களில் குடிமக்கள் நேரடியாகப் பங்கேற்கும் 'நேரடி மக்களாட்சியை' எந்த நாடு பின்பற்றுகிறது?",
+        oE: ["India", "United Kingdom", "United States", "Switzerland"],
+        oT: ["இந்தியா", "இங்கிலாந்து", "அமெரிக்கா", "சுவிட்சர்லாந்து"],
+        a: 3,
+        exp: "Switzerland practices Direct Democracy through a popular vote system, whereas India has an Indirect Democracy."
+    },
+    // 46 (a: 0) - Making of Constitution (New)
+    {
+        qE: "On which date was 'Jana Gana Mana' sung for the very first time at a meeting of the Indian National Congress in Calcutta?",
+        qT: "கல்கத்தாவில் நடைபெற்ற இந்திய தேசிய காங்கிரஸ் கூட்டத்தில் 'ஜன கண மன' எந்தத் தேதியில் முதல் முறையாகப் பாடப்பட்டது?",
+        oE: ["27 December 1911", "24 January 1950", "31 December 1929", "7 August 1906"],
+        oT: ["டிசம்பர் 27, 1911", "ஜனவரி 24, 1950", "டிசம்பர் 31, 1929", "ஆகஸ்ட் 7, 1906"],
+        a: 0,
+        exp: "Written by Rabindranath Tagore in 1911, 'Jana Gana Mana' was first sung on 27 December 1911 at the Calcutta Congress session."
+    },
+    // 47 (a: 2) - Making of Constitution (Revised)
+    {
+        qE: "Who was the Constitutional Adviser to the Constituent Assembly?",
+        qT: "அரசியலமைப்பு நிர்ணய சபையின் அரசியலமைப்பு ஆலோசகர் யார்?",
+        oE: ["Dr. B. R. Ambedkar", "S. N. Mukherjee", "Sir B. N. Rau", "H. V. R. Iyengar"],
+        oT: ["டாக்டர் பி. ஆர். அம்பேத்கர்", "எஸ். என். முகர்ஜி", "சர் பி. என். ராவ்", "எச். வி. ஆர். ஐயங்கார்"],
+        a: 2,
+        exp: "Sir B. N. Rau was the Constitutional Adviser to the Constituent Assembly."
+    },
+    // 48 (a: 1) - Making of Constitution (Revised)
+    {
+        qE: "Which animal was adopted as the official symbol of the Constituent Assembly?",
+        qT: "அரசியலமைப்பு நிர்ணய சபையின் அதிகாரப்பூர்வ சின்னமாக ஏற்றுக்கொள்ளப்பட்ட விலங்கு எது?",
+        oE: ["Lion", "Elephant", "Bull", "Horse"],
+        oT: ["சிங்கம்", "யானை", "காளை", "குதிரை"],
+        a: 1,
+        exp: "The Elephant was adopted as the official seal/symbol of the Constituent Assembly."
+    },
+
+    // ================= 24 COMPUTER AWARENESS STANDARD MCQS (Q49 - Q72) =================
+    // Block 13 (0, 1, 3, 2)
+    // 49 (a: 0) - Computer (New)
+    {
+        qE: "How many bits did the world's first commercial microprocessor, the Intel 4004, process?",
+        qT: "உலகின் முதல் வணிக நுண்செயலியான இன்டெல் 4004 எத்தனை பிட் செயலியாகும்?",
+        oE: ["4-bit", "8-bit", "16-bit", "32-bit"],
+        oT: ["4-பிட்", "8-பிட்", "16-பிட்", "32-பிட்"],
+        a: 0,
+        exp: "Released on November 15, 1971, the Intel 4004 was a 4-bit processor designed by Federico Faggin, Marcian Hoff, and Stanley Mazor."
+    },
+    // 50 (a: 1) - Computer (New)
+    {
+        qE: "What does the computer speed measurement unit 'FLOPS' stand for?",
+        qT: "கணினி வேகத்தை அளவிடும் 'FLOPS' என்ற அலகின் விரிவாக்கம் என்ன?",
+        oE: ["Fast Logic Operations Per Second", "Floating-point Operations Per Second", "File Loading Operations Per Second", "Fixed Line Operations Per Second"],
+        oT: ["ஃபாஸ்ட் லாஜிக் ஆப்பரேஷன்ஸ் பெர் செகண்ட்", "ஃப்ளோட்டிங்-பாயிண்ட் ஆப்பரேஷன்ஸ் பெர் செகண்ட்", "ஃபைல் லோடிங் ஆப்பரேஷன்ஸ் பெர் செகண்ட்", "ஃபிக்ஸட் லைன் ஆப்பரேஷன்ஸ் பெர் செகண்ட்"],
+        a: 1,
+        exp: "Computer speed is measured in MIPS (Millions of Instructions Per Second) or FLOPS (Floating-point Operations Per Second)."
+    },
+    // 51 (a: 3) - Computer (New)
+    {
+        qE: "In which sector is automated car manufacturing using robotics and CAD/CAM a primary example of computer application?",
+        qT: "ரோபாட்டிக்ஸ் மற்றும் CAD/CAM பயன்படுத்தி தானியங்கி கார் உற்பத்தி செய்வது எந்தத் துறையின் கணினிப் பயன்பாட்டிற்கு உதாரணம்?",
+        oE: ["Healthcare sector", "Service industry", "Education administration", "Manufacturing or industrial sector"],
+        oT: ["சுகாதாரத் துறை", "சேவைத் துறை", "கல்வி நிர்வாகம்", "உற்பத்தி அல்லது தொழில்துறை"],
+        a: 3,
+        exp: "Automated car manufacturing belongs to the manufacturing/industrial sector, whereas automated ticket booking belongs to the service industry."
+    },
+    // 52 (a: 2) - Computer (New)
+    {
+        qE: "Which network type is used by Bluetooth pairing to connect devices over a very short distance?",
+        qT: "மிகக் குறுகிய தூரத்திற்குள் சாதனங்களை இணைக்க புளூடூத் பயன்படுத்தும் வலையமைப்பு வகை எது?",
+        oE: ["WAN", "MAN", "PAN", "LAN"],
+        oT: ["வேன் (WAN)", "மேன் (MAN)", "பேன் (PAN)", "லேன் (LAN)"],
+        a: 2,
+        exp: "Bluetooth is a Personal Area Network (PAN) / WPAN technology defined under IEEE 802.15."
+    },
+
+    // Block 14 (1, 3, 2, 0)
+    // 53 (a: 1) - Computer (New)
+    {
+        qE: "Which transmission medium do Metropolitan Area Networks (MANs) typically use to provide high-speed connectivity across a city?",
+        qT: "ஒரு நகரம் முழுவதும் அதிவேக இணைப்பை வழங்க மெட்ரோபாலிட்டன் பகுதி வலையமைப்புகள் (MAN) பொதுவாக எந்த ஊடகத்தைப் பயன்படுத்துகின்றன?",
+        oE: ["Bluetooth waves", "Fiber optics", "Floppy disks", "Infrared rays"],
+        oT: ["புளூடூத் அலைகள்", "ஆப்டிகல் ஃபைபர் (கண்ணாடி இழை)", "நெகிழ் வட்டுகள்", "அகச்சிவப்புக் கதிர்கள்"],
+        a: 1,
+        exp: "MANs typically use fiber optics to connect multiple LANs across a city or large metropolitan region."
+    },
+    // 54 (a: 3) - Computer (New)
+    {
+        qE: "Which scheduling algorithm executes the process that arrived LAST in the ready queue first?",
+        qT: "தயார் வரிசையில் கடைசியாக வந்த செயல்முறையை முதலில் செயல்படுத்தும் திட்டமிடல் முறை எது?",
+        oE: ["FIFO", "FCFS", "SJF", "LIFO"],
+        oT: ["ஃபிஃபோ (FIFO)", "எஃப்சிஎஃப்எஸ் (FCFS)", "எஸ்ஜேஎஃப் (SJF)", "லிஃபோ (LIFO)"],
+        a: 3,
+        exp: "LIFO stands for Last-In, First-Out, whereas FIFO stands for First-In, First-Out."
+    },
+    // 55 (a: 2) - Computer (New)
+    {
+        qE: "In which devices is the Harvard architecture widely used due to its separate memory pathways for instructions and data?",
+        qT: "கட்டளைகள் மற்றும் தரவுக்குத் தனித்தனி நினைவகப் பாதைகளைக் கொண்டிருப்பதால் ஹார்வர்டு கட்டமைப்பு எந்தச் சாதனங்களில் பரவலாகப் பயன்படுத்தப்படுகிறது?",
+        oE: ["General-purpose desktop PCs only", "Optical drives", "Microcontrollers and Digital Signal Processors", "Floppy disk drives"],
+        oT: ["பொது-நோக்க டெஸ்க்டாப் கணினிகள் மட்டும்", "ஆப்டிகல் டிரைவ்கள்", "மைக்ரோகண்ட்ரோலர்கள் மற்றும் டிஜிட்டல் சிக்னல் செயலிகள்", "நெகிழ் வட்டு இயக்கிகள்"],
+        a: 2,
+        exp: "Harvard architecture is widely used in microcontrollers (like PIC, AVR) and DSPs, while Von Neumann is common in general-purpose PCs."
+    },
+    // 56 (a: 0) - Computer (New)
+    {
+        qE: "What is the performance limitation caused by the Von Neumann architecture fetching instructions and data sequentially over a single shared bus called?",
+        qT: "ஒரே பகிரப்பட்ட பஸ் வழியாகக் கட்டளைகள் மற்றும் தரவை வரிசையாகப் பெறுவதால் வான் நியூமன் கட்டமைப்பில் ஏற்படும் செயல்திறன் தடை எவ்வாறு அழைக்கப்படுகிறது?",
+        oE: ["Von Neumann bottleneck", "Convoy effect", "GIGO limitation", "Clock latency"],
+        oT: ["வான் நியூமன் தடை (Bottleneck)", "கான்வாய் விளைவு", "GIGO வரம்பு", "கடிகாரத் தாமதம்"],
+        a: 0,
+        exp: "Because Von Neumann uses a single shared memory space and bus, sequential fetching leads to the 'Von Neumann bottleneck'."
+    },
+
+    // Block 15 (2, 1, 0, 3)
+    // 57 (a: 2) - Computer (New)
+    {
+        qE: "Which of the following represents the standard five stages of a CPU instruction execution pipeline?",
+        qT: "பின்வருவனவற்றில் சிபியு கட்டளை செயலாக்க பைப்லைனின் ஐந்து நிலையான படிகள் எவை?",
+        oE: ["Input, Process, Output, Store, Print", "Boot, Load, Run, Save, Exit", "Fetch, Decode, Execute, Memory Access, Write-Back", "Read, Compile, Link, Run, Terminate"],
+        oT: ["உள்ளீடு, செயலாக்கம், வெளியீடு, சேமிப்பு, அச்சு", "பூட், லோட், ரன், சேவ், எக்ஸிட்", "பெறுதல், குறிவிலக்கம், இயக்கம், நினைவக அணுகல், திரும்ப எழுதுதல்", "படி, தொகு, இணை, இயக்கு, முடி"],
+        a: 2,
+        exp: "A standard CPU pipeline overlaps Fetch, Decode, Execute, Memory Access, and Write-Back stages."
+    },
+    // 58 (a: 1) - Computer (New)
+    {
+        qE: "Pressing 'Ctrl + Alt + Del' or clicking 'Restart' in an operating system triggers which type of boot?",
+        qT: "இயக்க முறைமையில் 'Ctrl + Alt + Del' அழுத்துவது அல்லது 'Restart' செய்வது எந்த வகை பூட்டைத் தூண்டுகிறது?",
+        oE: ["Cold boot", "Warm boot", "Hard boot", "BIOS boot"],
+        oT: ["கோல்ட் பூட்", "வார்ம் பூட்", "ஹார்ட் பூட்", "பயாஸ் பூட்"],
+        a: 1,
+        exp: "A warm boot (soft boot) restarts the operating system via software commands without cutting main electrical power."
+    },
+    // 59 (a: 0) - Computer (New)
+    {
+        qE: "In a computer motherboard, which chipset component traditionally communicated with the slower ROM chip storing BIOS?",
+        qT: "கணினி மதர்போர்டில், பயாஸைச் சேமிக்கும் மெதுவான ரோம் சிப்புடன் பாரம்பரியமாகத் தொடர்பு கொண்ட சிப்செட் கூறு எது?",
+        oE: ["Southbridge", "Northbridge", "GPU", "ALU"],
+        oT: ["சவுத்பிரிட்ஜ்", "நார்த்பிரிட்ஜ்", "ஜிபியு", "ஏஎல்யு"],
+        a: 0,
+        exp: "While Northbridge handled high-speed CPU–RAM–PCIe links, ROM (BIOS) communicated via the slower Southbridge."
+    },
+    // 60 (a: 3) - Computer (New)
+    {
+        qE: "What non-conductive material is a Printed Circuit Board (PCB) usually made of before conductive copper pathways are etched onto it?",
+        qT: "கடத்தும் செப்புப் பாதைகள் பதிக்கப்படுவதற்கு முன்பு பிரிண்டட் சர்க்யூட் போர்டு (PCB) பொதுவாக எந்த மின்கடத்தாப் பொருளால் செய்யப்படுகிறது?",
+        oE: ["Aluminium", "Silicon", "Iron", "Fiberglass"],
+        oT: ["அலுமினியம்", "சிலிக்கான்", "இரும்பு", "ஃபைபர் கிளாஸ்"],
+        a: 3,
+        exp: "A PCB is usually made of non-conductive fiberglass with conductive copper pathways etched or printed onto it."
+    },
+
+    // Block 16 (3, 2, 1, 0)
+    // 61 (a: 3) - Computer (New)
+    {
+        qE: "Where does a Graphics Processing Unit (GPU) rapidly create and store images before sending them out to a display monitor?",
+        qT: "கிராபிக்ஸ் செயலாக்க அலகு (GPU) காட்சித் திரைக்கு அனுப்புவதற்கு முன்பு படங்களை வேகமாக உருவாக்கி எங்கு சேமிக்கிறது?",
+        oE: ["Program Counter", "CMOS chip", "Hard Disk Drive", "Frame buffer"],
+        oT: ["நிரல் எண்ணி", "சிமாஸ் சிப்", "ஹார்ட் டிஸ்க் டிரைவ்", "ஃபிரேம் பஃபர்"],
+        a: 3,
+        exp: "A GPU accelerates the creation of images in a frame buffer intended for output to a display."
+    },
+    // 62 (a: 2) - Computer (New)
+    {
+        qE: "What is the rate at which data travels between the CPU and other components like RAM called?",
+        qT: "சிபியு மற்றும் ரேம் போன்ற பிற கூறுகளுக்கு இடையே தரவு பயணிக்கும் வேகம் எவ்வாறு அழைக்கப்படுகிறது?",
+        oE: ["Core count", "IPC", "Bus speed", "Clock cycle"],
+        oT: ["கோர் எண்ணிக்கை", "ஐபிசி", "பஸ் வேகம்", "கடிகாரச் சுழற்சி"],
+        a: 2,
+        exp: "Bus speed is the rate at which data travels between the CPU and other components like RAM."
+    },
+    // 63 (a: 1) - Computer (Revised)
+    {
+        qE: "Which indigenous 64-bit dual-core microprocessor launched in 2025 operates at 1.0 GHz?",
+        qT: "2025-இல் அறிமுகப்படுத்தப்பட்ட 1.0 ஜிகாஹெர்ட்ஸ் வேகத்தில் இயங்கும் உள்நாட்டு 64-பிட் இரட்டைக் கோர் நுண்செயலி எது?",
+        oE: ["SHAKTI-X64", "DHRUV64", "VEGA-64", "BHARAT-Core 64"],
+        oT: ["சக்தி-எக்ஸ்64", "துருவ்64", "வேகா-64", "பாரத்-கோர் 64"],
+        a: 1,
+        exp: "DHRUV64 is India's first indigenous 1.0 GHz, 64-bit dual-core microprocessor."
+    },
+    // 64 (a: 0) - Computer (Revised)
+    {
+        qE: "Which IEEE standard defines wireless Wi-Fi networks?",
+        qT: "கம்பியில்லா வைஃபை வலையமைப்புகளை வரையறுக்கும் IEEE தரநிலை எது?",
+        oE: ["IEEE 802.11", "IEEE 802.3", "IEEE 802.15", "IEEE 802.16"],
+        oT: ["IEEE 802.11", "IEEE 802.3", "IEEE 802.15", "IEEE 802.16"],
+        a: 0,
+        exp: "IEEE 802.11 is the standard for wireless networks (Wi-Fi), while IEEE 802.3 is for wired Ethernet LANs."
+    },
+
+    // Block 17 (0, 2, 3, 1)
+    // 65 (a: 0) - Computer (Revised)
+    {
+        qE: "Which hardware component connects a computer directly to a Local Area Network (LAN)?",
+        qT: "ஒரு கணினியை உள்ளூர் பகுதி வலையமைப்புடன் (LAN) நேரடியாக இணைக்கும் வன்பொருள் கூறு எது?",
+        oE: ["Network Interface Card", "Graphics Processing Unit", "Read-Only Memory", "Power Supply Unit"],
+        oT: ["நெட்வொர்க் இன்டர்ஃபேஸ் கார்டு", "கிராபிக்ஸ் செயலாக்க அலகு", "படிக்க மட்டுமேயான நினைவகம்", "மின் விநியோக அலகு"],
+        a: 0,
+        exp: "A Network Interface Card (NIC) provides a dedicated physical connection to a network like a LAN."
+    },
+    // 66 (a: 2) - Computer (Revised)
+    {
+        qE: "At which layer of the OSI model does a MAC address operate?",
+        qT: "MAC முகவரி OSI மாதிரியின் எந்த அடுக்கில் செயல்படுகிறது?",
+        oE: ["Physical Layer", "Network Layer", "Data Link Layer", "Transport Layer"],
+        oT: ["இயற்பியல் அடுக்கு", "வலையமைப்பு அடுக்கு", "தரவு இணைப்பு அடுக்கு", "போக்குவரத்து அடுக்கு"],
+        a: 2,
+        exp: "A MAC address operates at the Data Link Layer (Layer 2) of the OSI model."
+    },
+    // 67 (a: 3) - Computer (Revised)
+    {
+        qE: "Which register inside the CPU tracks the memory address of the next instruction to be executed?",
+        qT: "அடுத்து இயக்கப்பட வேண்டிய கட்டளையின் நினைவக முகவரியைக் கண்காணிக்கும் சிபியு பதிவகம் எது?",
+        oE: ["Output register", "Input buffer", "Cache register", "Program Counter"],
+        oT: ["வெளியீட்டுப் பதிவகம்", "உள்ளீட்டுத் தாங்கல்", "கேச் பதிவகம்", "நிரல் எண்ணி"],
+        a: 3,
+        exp: "The Program Counter (PC) holds the memory address of the upcoming instruction."
+    },
+    // 68 (a: 1) - Computer (Revised)
+    {
+        qE: "What does the abbreviation 'CMOS' stand for?",
+        qT: "'CMOS' என்ற சுருக்கத்தின் விரிவாக்கம் என்ன?",
+        oE: ["Central Memory Output System", "Complementary Metal-Oxide Semiconductor", "Computerised Main Operating System", "Configurable Modular Operating Software"],
+        oT: ["சென்ட்ரல் மெமரி அவுட்புட் சிஸ்டம்", "காம்ப்ளிமெண்டரி மெட்டல்-ஆக்சைடு செமிகண்டக்டர்", "கம்ப்யூட்டரைஸ்டு மெயின் ஆப்பரேட்டிங் சிஸ்டம்", "கான்ஃபிகரபிள் மாடுலர் ஆப்பரேட்டிங் சாஃப்ட்வேர்"],
+        a: 1,
+        exp: "CMOS stands for Complementary Metal-Oxide Semiconductor."
+    },
+
+    // Block 18 (1, 0, 2, 3)
+    // 69 (a: 1) - Computer (Revised)
+    {
+        qE: "Which computer completed in 1944 by Howard Aiken was the first large-scale electro-mechanical computer?",
+        qT: "1944-இல் ஹோவர்ட் ஐகனால் உருவாக்கப்பட்ட முதல் பெரிய அளவிலான மின்-இயந்திரக் கணினி எது?",
+        oE: ["ENIAC", "Harvard Mark I", "UNIVAC", "EDVAC"],
+        oT: ["எனியாக்", "ஹார்வர்ட் மார்க் I", "யுனிவாக்", "எட்வாக்"],
+        a: 1,
+        exp: "Harvard Mark I (Automatic Sequence Controlled Calculator) was the first electro-mechanical computer."
+    },
+    // 70 (a: 0) - Computer (Revised)
+    {
+        qE: "Which scheduling algorithm suffers from the 'convoy effect'?",
+        qT: "'கான்வாய் விளைவால்' பாதிக்கப்படும் திட்டமிடல் வழிமுறை எது?",
+        oE: ["First-Come, First-Served", "Round Robin", "Shortest Job First", "Priority Scheduling"],
+        oT: ["முதலில் வந்தவருக்கு முதலில் சேவை", "ரவுண்ட் ராபின்", "குறைந்த வேலை முதலில்", "முன்னுரிமை திட்டமிடல்"],
+        a: 0,
+        exp: "FCFS suffers from the convoy effect when a long CPU-bound process blocks shorter processes behind it."
+    },
+    // 71 (a: 2) - Computer (Revised)
+    {
+        qE: "Which component of the CPU executes mathematical calculations and logical comparisons?",
+        qT: "கணிதக் கணக்கீடுகள் மற்றும் தர்க்க ஒப்பீடுகளைச் செயல்படுத்தும் சிபியு கூறு எது?",
+        oE: ["Control Unit", "Register", "Arithmetic Logic Unit", "Cache"],
+        oT: ["கட்டுப்பாட்டு அலகு", "பதிவகம்", "எண்கணித தர்க்க அலகு", "கேச்"],
+        a: 2,
+        exp: "The Arithmetic Logic Unit (ALU) handles all arithmetic and logic operations."
+    },
+    // 72 (a: 3) - Computer (Revised)
+    {
+        qE: "What does 'UEFI', the modern successor to BIOS, stand for?",
+        qT: "பயாஸுக்கு நவீன மாற்றாக உள்ள 'UEFI' என்பதன் விரிவாக்கம் என்ன?",
+        oE: ["Universal Electronic File Interface", "User Extended Format Integration", "Unified Execution Framework Index", "Unified Extensible Firmware Interface"],
+        oT: ["யுனிவர்சல் எலக்ட்ரானிக் ஃபைல் இன்டர்ஃபேஸ்", "யூசர் எக்ஸ்டென்டட் ஃபார்மேட் இன்டெக்ரேஷன்", "யூனிஃபைட் எக்ஸிகியூஷன் ஃப்ரேம்வொர்க் இன்டெக்ஸ்", "யூனிஃபைட் எக்ஸ்டென்சிபிள் ஃபார்ம்வேர் இன்டர்ஃபேஸ்"],
+        a: 3,
+        exp: "UEFI stands for Unified Extensible Firmware Interface."
+    },
+
+    // ================= 8 GOVERNOR-GENERALS & INC SESSIONS STANDARD MCQS (Q73 - Q80) =================
+    // Block 19 (3, 1, 0, 2)
+    // 73 (a: 3) - Governor-General (New)
+    {
+        qE: "During the tenure of which Governor-General was the Treaty of Seringapatam (1792) concluded?",
+        qT: "எந்தத் தலைமை ஆளுநரின் பதவிக்காலத்தில் 1792 ஸ்ரீரங்கப்பட்டினம் உடன்படிக்கை கையெழுத்தானது?",
+        oE: ["Warren Hastings", "Lord Wellesley", "Sir John Shore", "Lord Cornwallis"],
+        oT: ["வாரன் ஹேஸ்டிங்ஸ்", "வெல்லெஸ்லி பிரபு", "சர் ஜான் ஷோர்", "காரன்வாலிஸ் பிரபு"],
+        a: 3,
+        exp: "Lord Cornwallis concluded the Treaty of Seringapatam (1792) and introduced the Cornwallis Code (1793)."
+    },
+    // 74 (a: 1) - Governor-General (New)
+    {
+        qE: "During the tenure of which Viceroy were the Communal Award and the Poona Pact finalized in 1932?",
+        qT: "1932-ஆம் ஆண்டு வகுப்புவாரித் தொகுதி அறிவிப்பு மற்றும் பூனா ஒப்பந்தம் எந்த வைஸ்ராயின் பதவிக்காலத்தில் இறுதி செய்யப்பட்டன?",
+        oE: ["Lord Irwin", "Lord Willingdon", "Lord Linlithgow", "Lord Wavell"],
+        oT: ["இர்வின் பிரபு", "வெலிங்டன் பிரபு", "லின்லித்கோ பிரபு", "வேவல் பிரபு"],
+        a: 1,
+        exp: "Both the Communal Award and the Poona Pact (1932), as well as the GOI Act 1935, occurred during Lord Willingdon's tenure."
+    },
+    // 75 (a: 0) - Governor-General (New)
+    {
+        qE: "Under which Viceroy were the Lahore Resolution of the Muslim League and the August Offer announced in 1940?",
+        qT: "1940-ஆம் ஆண்டு முஸ்லிம் லீக்கின் லாகூர் தீர்மானம் மற்றும் ஆகஸ்ட் கொடை ஆகியவை எந்த வைஸ்ராயின் கீழ் அறிவிக்கப்பட்டன?",
+        oE: ["Lord Linlithgow", "Lord Willingdon", "Lord Wavell", "Lord Mountbatten"],
+        oT: ["லின்லித்கோ பிரபு", "வெலிங்டன் பிரபு", "வேவல் பிரபு", "மவுண்ட்பேட்டன் பிரபு"],
+        a: 0,
+        exp: "The Lahore Resolution (1940), August Offer (1940), and formation of INA (1941) took place under Lord Linlithgow."
+    },
+    // 76 (a: 2) - Governor-General (Revised)
+    {
+        qE: "Which Viceroy oversaw the passing of the Indian Universities Act of 1904?",
+        qT: "1904-ஆம் ஆண்டின் இந்தியப் பல்கலைக்கழகங்கள் சட்டம் எந்த வைஸ்ராயின் கீழ் நிறைவேற்றப்பட்டது?",
+        oE: ["Lord Dufferin", "Lord Lansdowne", "Lord Curzon", "Lord Minto II"],
+        oT: ["டஃப்ரின் பிரபு", "லான்ஸ்டவுன் பிரபு", "கர்சன் பிரபு", "இரண்டாம் மிண்டோ பிரபு"],
+        a: 2,
+        exp: "Lord Curzon oversaw the Indian Coinage and Paper Currency Act (1899) and the Indian Universities Act (1904)."
+    },
+
+    // Block 20 (2, 3, 1, 0)
+    // 77 (a: 2) - INC Session (New)
+    {
+        qE: "Which INC session of 1923 led to the formation of the All India Khadi Board?",
+        qT: "1923-ஆம் ஆண்டின் எந்த இந்திய தேசிய காங்கிரஸ் மாநாடு அகில இந்திய காதி வாரியம் உருவாக வழிவகுத்தது?",
+        oE: ["Gaya Session", "Belgaum Session", "Delhi Session", "Guwahati Session"],
+        oT: ["கயா மாநாடு", "பெல்காம் மாநாடு", "டெல்லி மாநாடு", "குவஹாத்தி மாநாடு"],
+        a: 2,
+        exp: "The All India Khadi Board was formed as a result of the 1923 Delhi session (while wearing Khadi became compulsory at the 1926 Guwahati session)."
+    },
+    // 78 (a: 3) - INC Session (New)
+    {
+        qE: "Who presided over the 1940 Ramgarh session of the Indian National Congress?",
+        qT: "1940-ஆம் ஆண்டின் ராம்கர் இந்திய தேசிய காங்கிரஸ் மாநாட்டிற்குத் தலைமை தாங்கியவர் யார்?",
+        oE: ["Subhas Chandra Bose", "Rajendra Prasad", "J. B. Kripalani", "Maulana Abul Kalam Azad"],
+        oT: ["சுபாஷ் சந்திர போஸ்", "ராஜேந்திர பிரசாத்", "ஜே. பி. கிருபளானி", "மௌலானா அபுல் கலாம் ஆசாத்"],
+        a: 3,
+        exp: "Maulana Abul Kalam Azad, the youngest President of the INC, presided over the 1940 Ramgarh session."
+    },
+    // 79 (a: 1) - INC Session (Revised)
+    {
+        qE: "Who presided over the 1906 Calcutta session where the word 'Swaraj' was first used from the Congress platform?",
+        qT: "காங்கிரஸ் மேடையில் 'சுயராஜ்யம்' என்ற சொல் முதல் முறையாகப் பயன்படுத்தப்பட்ட 1906 கல்கத்தா மாநாட்டிற்குத் தலைமை தாங்கியவர் யார்?",
+        oE: ["Gopal Krishna Gokhale", "Dadabhai Naoroji", "Rash Bihari Ghosh", "B. N. Dhar"],
+        oT: ["கோபால கிருஷ்ண கோகலே", "தாதாபாய் நௌரோஜி", "ராஷ் பிஹாரி கோஷ்", "பி. என். தர்"],
+        a: 1,
+        exp: "Dadabhai Naoroji presided over the 1906 Calcutta session where 'Swaraj' was first mentioned."
+    },
+    // 80 (a: 0) - INC Session (Revised)
+    {
+        qE: "Which was the first INC session held in a village, presided over by Jawaharlal Nehru?",
+        qT: "ஜவஹர்லால் நேரு தலைமை தாங்கி கிராமத்தில் நடைபெற்ற முதல் காங்கிரஸ் மாநாடு எது?",
+        oE: ["Faizpur Session", "Haripura Session", "Tripuri Session", "Belgaum Session"],
+        oT: ["ஃபைஸ்பூர் மாநாடு", "ஹரிபுரா மாநாடு", "திரிபுரி மாநாடு", "பெல்காம் மாநாடு"],
+        a: 0,
+        exp: "The 1937 Faizpur session (near Jalgaon) was the first INC session held in a village."
+    },
+
+    // ================= 20 STATEMENT-BASED QUESTIONS (Q81 - Q100) =================
+    // Block 21 (0, 1, 2, 3) - History (4)
+    // 81 (a: 0 - Only 1) - Gandhian Era
+    {
+        qE: "Consider the following statements:\n1. Mahatma Gandhi organized a volunteer ambulance corps of 1,100 people during the Boer Wars in South Africa.\n2. Mahatma Gandhi established the Phoenix Farm in Johannesburg in 1904.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. தென்னாப்பிரிக்காவில் போயர் போர்களின் போது மகாத்மா காந்தி 1,100 பேர் கொண்ட தன்னார்வ ஆம்புலன்ஸ் படையை அமைத்தார்.\n2. 1904-இல் மகாத்மா காந்தி ஜோகன்னஸ்பர்க்கில் பீனிக்ஸ் பண்ணையை நிறுவினார்.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 0,
+        exp: "Statement 1 is correct. Statement 2 is incorrect because Phoenix Farm (1904) was established in Durban (Tolstoy Farm was in Johannesburg in 1910)."
+    },
+    // 82 (a: 1 - Only 2) - Gandhian Era
+    {
+        qE: "Consider the following statements:\n1. The Rowlatt Act allowed detention without trial for up to 5 years.\n2. Mahatma Gandhi returned his 'Kaisar-i-Hind' title in protest against the Jallianwala Bagh Massacre.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. ரௌலட் சட்டம் விசாரணையின்றி 5 ஆண்டுகள் வரை சிறையில் அடைக்க அனுமதித்தது.\n2. ஜாலியன் வாலாபாக் படுகொலைக்கு எதிர்ப்புத் தெரிவித்து மகாத்மா காந்தி தனது 'கெய்சர்-இ-ஹிந்த்' பட்டத்தைத் திருப்பி அளித்தார்.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 1,
+        exp: "Statement 1 is incorrect because the Rowlatt Act allowed detention without trial for up to 2 years. Statement 2 is correct."
+    },
+    // 83 (a: 2 - Both 1 and 2) - Gandhian Era
+    {
+        qE: "Consider the following statements:\n1. Jinnah, Annie Besant, and B. C. Pal left Congress due to ideological differences during the Non-Cooperation Movement.\n2. The Bardoli Resolution suspended the Non-Cooperation Movement following the Chauri Chaura incident.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. ஒத்துழையாமை இயக்கத்தின் போது கொள்கை வேறுபாடுகள் காரணமாக ஜின்னா, அன்னி பெசன்ட் மற்றும் பி. சி. பால் ஆகியோர் காங்கிரஸிலிருந்து விலகினர்.\n2. சௌரி சௌரா சம்பவத்தைத் தொடர்ந்து பர்தோலி தீர்மானம் ஒத்துழையாமை இயக்கத்தை நிறுத்தியது.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 2,
+        exp: "Both statements are correct."
+    },
+    // 84 (a: 3 - Neither 1 nor 2) - 1857 Revolt
+    {
+        qE: "Consider the following statements:\n1. Kunwar Singh led the 1857 Revolt in Bareilly.\n2. Bahadur Khan Rohilla led the 1857 Revolt in Jagdishpur, Bihar.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. குன்வர் சிங் பரேலியில் 1857 புரட்சிக்குத் தலைமை தாங்கினார்.\n2. பகதூர் கான் ரோகில்லா பீகாரின் ஜகதீஷ்பூரில் 1857 புரட்சிக்குத் தலைமை தாங்கினார்.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 3,
+        exp: "Both statements are incorrect because the leaders are swapped: Kunwar Singh led Jagdishpur (Bihar) and Bahadur Khan Rohilla led Bareilly."
+    },
+
+    // Block 22 (2, 0, 3, 1) - History (2) + Polity (2)
+    // 85 (a: 2 - Both 1 and 2) - 1857 Revolt
+    {
+        qE: "Consider the following statements:\n1. Awadh was known as the 'Nursery of the British Army'.\n2. Mirza Wajid Ali Shah was the last Nawab of Awadh deposed by the British in 1856.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. அவத் 'பிரிட்டிஷ் ராணுவத்தின் நாற்றங்கால்' என்று அழைக்கப்பட்டது.\n2. 1856-இல் பிரிட்டிஷாரால் பதவி நீக்கம் செய்யப்பட்ட அவத்தின் கடைசி நவாப் மிர்சா வாஜித் அலி ஷா ஆவார்.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 2,
+        exp: "Both statements are correct."
+    },
+    // 86 (a: 0 - Only 1) - 1857 Revolt
+    {
+        qE: "Consider the following statements:\n1. The Revolt of 1857 was fully suppressed by 20 June 1858 with the fall of Gwalior.\n2. Lord Dalhousie became the first Viceroy of India under the Government of India Act, 1858.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. குவாலியர் வீழ்ச்சியுடன் ஜூன் 20, 1858 அன்று 1857 புரட்சி முழுமையாக அடக்கப்பட்டது.\n2. 1858 இந்திய அரசுச் சட்டத்தின் கீழ் டல்ஹௌசி பிரபு இந்தியாவின் முதல் வைஸ்ராயானார்.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 0,
+        exp: "Statement 1 is correct. Statement 2 is incorrect because Lord Canning became the first Viceroy of India."
+    },
+    // 87 (a: 3 - Neither 1 nor 2) - Polity (Amendments)
+    {
+        qE: "Consider the following statements:\n1. The 73rd Amendment Act, 1992 gave constitutional status to urban local governments in cities.\n2. The 74th Amendment Act, 1992 gave constitutional status to Panchayati Raj institutions.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. 1992-ஆம் ஆண்டின் 73வது திருத்தச் சட்டம் நகர்ப்புற உள்ளாட்சி அமைப்புகளுக்கு அரசியலமைப்பு அந்தஸ்து வழங்கியது.\n2. 1992-ஆம் ஆண்டின் 74வது திருத்தச் சட்டம் பஞ்சாயத்து ராஜ் அமைப்புகளுக்கு அரசியலமைப்பு அந்தஸ்து வழங்கியது.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 3,
+        exp: "Both statements are incorrect because they are swapped: 73rd is for Panchayati Raj and 74th is for urban local governments (Municipalities)."
+    },
+    // 88 (a: 1 - Only 2) - Polity (Amendments)
+    {
+        qE: "Consider the following statements:\n1. The 103rd Amendment Act, 2019 implemented the Goods and Services Tax (GST).\n2. The 44th Amendment Act, 1978 required the President to declare a national emergency only on the written recommendation of the cabinet.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. 2019-ஆம் ஆண்டின் 103வது திருத்தச் சட்டம் சரக்கு மற்றும் சேவை வரியை (GST) அமல்படுத்தியது.\n2. 1978-ஆம் ஆண்டின் 44வது திருத்தச் சட்டம் அமைச்சரவையின் எழுத்துப்பூர்வ பரிந்துரையின் பேரில் மட்டுமே குடியரசுத் தலைவர் தேசிய அவசரநிலையை அறிவிக்க வேண்டும் என விதித்தது.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 1,
+        exp: "Statement 1 is incorrect because 103rd provided 10% EWS reservation (101st implemented GST). Statement 2 is correct."
+    },
+
+    // Block 23 (1, 3, 0, 2) - Polity (4)
+    // 89 (a: 1 - Only 2) - Polity (Sources)
+    {
+        qE: "Consider the following statements:\n1. The Office of Governor was borrowed from the Constitution of Canada.\n2. The appointment of state governors by the Centre was borrowed from the Constitution of Canada.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. ஆளுநர் பதவி கனடா அரசியலமைப்பிலிருந்து பெறப்பட்டது.\n2. மத்திய அரசால் மாநில ஆளுநர்கள் நியமிக்கப்படும் முறை கனடா அரசியலமைப்பிலிருந்து பெறப்பட்டது.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 1,
+        exp: "Statement 1 is incorrect because the Office of Governor was borrowed from the Government of India Act, 1935. Statement 2 is correct."
+    },
+    // 90 (a: 3 - Neither 1 nor 2) - Polity (Sources)
+    {
+        qE: "Consider the following statements:\n1. The suspension of Fundamental Rights during an emergency was borrowed from France.\n2. The ideals of Liberty, Equality, and Fraternity in the Preamble were borrowed from Germany.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. அவசரநிலையின் போது அடிப்படை உரிமைகளை நிறுத்தி வைக்கும் விதி பிரான்ஸிலிருந்து பெறப்பட்டது.\n2. முகவுரையில் உள்ள சுதந்திரம், சமத்துவம் மற்றும் சகோதரத்துவம் ஆகிய கொள்கைகள் ஜெர்மனியிலிருந்து பெறப்பட்டன.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 3,
+        exp: "Both statements are incorrect because they are swapped: Suspension of FRs during emergency is from Germany (Weimar), and Liberty/Equality/Fraternity is from France."
+    },
+    // 91 (a: 0 - Only 1) - Polity (Making)
+    {
+        qE: "Consider the following statements:\n1. The Flag Code of India 2002 prescribes a 3:2 ratio of Length to Breadth for the National Flag.\n2. Madame Cama hoisted the first Indian flag on foreign soil in London in 1907.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. இந்தியக் கொடி விதி 2002 தேசியக் கொடியின் நீளம் மற்றும் அகலத்திற்கு 3:2 விகிதத்தை நிர்ணயிக்கிறது.\n2. 1907-இல் மேடம் காமா லண்டனில் அந்நிய மண்ணில் முதல் இந்தியக் கொடியை ஏற்றினார்.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 0,
+        exp: "Statement 1 is correct. Statement 2 is incorrect because Madame Cama hoisted the flag in Stuttgart, Germany (not London)."
+    },
+    // 92 (a: 2 - Both 1 and 2) - Polity (Making)
+    {
+        qE: "Consider the following statements:\n1. Dr. B. R. Ambedkar called Article 32 the 'Heart and Soul of the Constitution of India'.\n2. Granville Austin called DPSP and Fundamental Rights the 'Conscience of the Constitution'.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. டாக்டர் பி. ஆர். அம்பேத்கர் பிரிவு 32-ஐ 'இந்திய அரசியலமைப்பின் இதயமும் ஆன்மாவும்' என்று அழைத்தார்.\n2. கிரான்வில் ஆஸ்டின் அரசு நெறிமுறைக் கோட்பாடுகள் மற்றும் அடிப்படை உரிமைகளை 'அரசியலமைப்பின் மனசாட்சி' என்று அழைத்தார்.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 2,
+        exp: "Both statements are correct."
+    },
+
+    // Block 24 (3, 2, 1, 0) - Computer (4)
+    // 93 (a: 3 - Neither 1 nor 2) - Computer
+    {
+        qE: "Consider the following statements:\n1. The Intel 4004 was a 64-bit processor launched in 1985.\n2. SHAKTI was developed by C-DAC while VEGA was developed by IIT Madras.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. இன்டெல் 4004 என்பது 1985-இல் அறிமுகப்படுத்தப்பட்ட 64-பிட் செயலியாகும்.\n2. சக்தி சி-டாக் நிறுவனத்தாலும், வேகா ஐஐடி மெட்ராஸாலும் உருவாக்கப்பட்டன.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 3,
+        exp: "Both statements are incorrect. Intel 4004 was a 4-bit processor launched in 1971, and SHAKTI was developed by IIT Madras while VEGA was developed by C-DAC."
+    },
+    // 94 (a: 2 - Both 1 and 2) - Computer
+    {
+        qE: "Consider the following statements:\n1. Pipelining increases CPU instruction throughput by overlapping stages of multiple instructions.\n2. A higher IPC (Instructions Per Cycle) indicates greater architectural efficiency of a processor.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. பைப்லைனிங் பல கட்டளைகளின் நிலைகளை ஒன்றன் மேல் ஒன்றாக இணைப்பதன் மூலம் சிபியு கட்டளைச் செயலாக்கத் திறனை அதிகரிக்கிறது.\n2. அதிக IPC மதிப்பு செயலியின் சிறந்த கட்டமைப்புத் திறனைக் குறிக்கிறது.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 2,
+        exp: "Both statements are correct."
+    },
+    // 95 (a: 1 - Only 2) - Computer
+    {
+        qE: "Consider the following statements:\n1. In FIFO scheduling, the process with the shortest execution time is always executed first.\n2. Round Robin scheduling uses time-slicing to ensure fair CPU sharing.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. FIFO திட்டமிடலில் குறைந்த செயலாக்க நேரம் கொண்ட செயல்முறை எப்போதும் முதலில் செயல்படுத்தப்படுகிறது.\n2. ரவுண்ட் ராபின் திட்டமிடல் நியாயமான சிபியு பகிர்வை உறுதி செய்ய நேரப் பகிர்வைப் பயன்படுத்துகிறது.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 1,
+        exp: "Statement 1 is incorrect (that describes SJF; FIFO runs the process that arrives first). Statement 2 is correct."
+    },
+    // 96 (a: 0 - Only 1) - Computer
+    {
+        qE: "Consider the following statements:\n1. A microcontroller integrates a processor, memory, and I/O peripherals onto a single compact chip.\n2. A dedicated Graphic Card is an internal subsystem of the core CPU architecture.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. மைக்ரோகண்ட்ரோலர் செயலி, நினைவகம் மற்றும் உள்ளீடு/வெளியீட்டு கூறுகளை ஒரே சிறிய சிப்பில் ஒருங்கிணைக்கிறது.\n2. தனி கிராபிக் கார்டு என்பது மைய சிபியு கட்டமைப்பின் உள் துணை அமைப்பாகும்.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 0,
+        exp: "Statement 1 is correct. Statement 2 is incorrect because a dedicated Graphic Card (GPU) is a separate hardware component distinct from the core CPU."
+    },
+
+    // Block 25 (0, 2, 1, 3) - Computer (2) + GG & INC (2)
+    // 97 (a: 0 - Only 1) - Computer
+    {
+        qE: "Consider the following statements:\n1. IP addresses operate at Layer 3 of the OSI model for logical addressing and routing.\n2. IEEE 802.16 is the standard for wired Ethernet LANs.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. தர்க்க முகவரி மற்றும் ரூட்டிங்கிற்காக IP முகவரிகள் OSI மாதிரியின் அடுக்கு 3-இல் செயல்படுகின்றன.\n2. IEEE 802.16 என்பது கம்பி இணைப்பு ஈதர்நெட் லேன்களுக்கான தரநிலையாகும்.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 0,
+        exp: "Statement 1 is correct. Statement 2 is incorrect because IEEE 802.3 is for wired Ethernet LANs (IEEE 802.16 is for WiMAX)."
+    },
+    // 98 (a: 2 - Both 1 and 2) - Computer
+    {
+        qE: "Consider the following statements:\n1. BIOS performs the Power-On Self-Test (POST) to verify hardware before loading the operating system.\n2. A CPU with a clock rate of 3.5 GHz executes approximately 3.5 billion cycles per second.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. இயக்க முறைமையை ஏற்றுவதற்கு முன்பு வன்பொருளைச் சரிபார்க்க பயாஸ் POST சோதனையை நடத்துகிறது.\n2. 3.5 ஜிகாஹெர்ட்ஸ் கடிகார வேகம் கொண்ட சிபியு வினாடிக்கு சுமார் 3.5 பில்லியன் சுழற்சிகளை இயக்குகிறது.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 2,
+        exp: "Both statements are correct."
+    },
+    // 99 (a: 1 - Only 2) - Governor-Generals
+    {
+        qE: "Consider the following statements:\n1. The first railway line between Bombay and Thane was laid down in 1853 under Lord Canning.\n2. The Charter Act of 1833 was enacted during the tenure of Lord William Bentinck.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. பம்பாய் மற்றும் தானே இடையிலான முதல் ரயில் பாதை 1853-இல் கானிங் பிரபுவின் கீழ் அமைக்கப்பட்டது.\n2. 1833 பட்டயச் சட்டம் வில்லியம் பென்டிங்க் பிரபுவின் பதவிக்காலத்தில் இயற்றப்பட்டது.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 1,
+        exp: "Statement 1 is incorrect because the Bombay–Thane railway line (1853) was laid under Lord Dalhousie. Statement 2 is correct."
+    },
+    // 100 (a: 3 - Neither 1 nor 2) - INC Sessions
+    {
+        qE: "Consider the following statements:\n1. Annie Besant became the first Indian woman President of the INC at the 1925 Kanpur session.\n2. Sarojini Naidu became the first woman President of the INC at the 1917 Calcutta session.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. 1925 கான்பூர் மாநாட்டில் அன்னி பெசன்ட் காங்கிரஸின் முதல் இந்தியப் பெண் தலைவரானார்.\n2. 1917 கல்கத்தா மாநாட்டில் சரோஜினி நாயுடு காங்கிரஸின் முதல் பெண் தலைவரானார்.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 3,
+        exp: "Both statements are incorrect because the two leaders are swapped: Annie Besant was the first woman President (1917 Calcutta), and Sarojini Naidu was the first Indian woman President (1925 Kanpur)."
+    }
+];
+let quizData = [];
+let currentQ = 0;
+let answers = [];
+let status = []; // 0: Not Visited, 1: Not Answered, 2: Answered, 3: Marked, 4: Answered & Marked
+
+// Shuffle array algorithm
+function shuffleArray(array) {
+    let shuffled = array.slice();
+    for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    return shuffled;
+}
+
+// Switch Views
+function switchView(viewId) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById(viewId).classList.add('active');
+}
+
+function startQuiz() {
+    quizData = shuffleArray(baseQuizData);
+   answers = new Array(quizData.length).fill(null);
+   status = new Array(quizData.length).fill(0);
+    
+    switchView('view-quiz');
+    
+    buildPalette();
+    loadQuestion(0);
+    startTimer();
+    
+    if(window.innerWidth <= 768) {
+        document.getElementById('close-palette-btn').style.display = 'block';
+    }
+}
+
+function buildPalette() {
+    const grid = document.getElementById('palette-grid');
+    grid.innerHTML = '';
+    for(let i=0; i<quizData.length; i++) {
+        let bubble = document.createElement('div');
+        bubble.className = 'q-bubble status-' + status[i];
+        bubble.innerText = (i+1);
+        bubble.id = 'pb-' + i;
+        bubble.onclick = () => jumpToQuestion(i);
+        grid.appendChild(bubble);
+    }
+}
+
+function syncAnswer() {
+    let selected = document.querySelector('input[name="opt"]:checked');
+    if(selected) {
+        answers[currentQ] = parseInt(selected.value);
+    } else {
+        answers[currentQ] = null;
+    }
+}
+
+function updatePaletteCSS() {
+    for(let i=0; i<quizData.length; i++) {
+        let bubble = document.getElementById('pb-' + i);
+        bubble.className = 'q-bubble status-' + status[i];
+        if(i === currentQ) bubble.classList.add('active');
+    }
+}
+
+function loadQuestion(index) {
+    if(status[currentQ] === 0) {
+        status[currentQ] = (answers[currentQ] !== null) ? 2 : 1;
+    }
+    
+    currentQ = index;
+    if(status[currentQ] === 0) status[currentQ] = 1;
+
+    document.getElementById('q-no').innerText = "Question " + (currentQ + 1);
+    
+    // Format statement questions with line breaks
+    let qTextEn = quizData[currentQ].qE.replace(/\n/g, "<br>");
+    let qTextTa = quizData[currentQ].qT.replace(/\n/g, "<br>");
+    
+    document.getElementById('q-text-en').innerHTML = qTextEn;
+    document.getElementById('q-text-ta').innerHTML = qTextTa;
+
+    let optHtml = '';
+    for(let i=0; i<4; i++) {
+        let checked = (answers[currentQ] === i) ? 'checked' : '';
+        optHtml += `
+            <label class="option-label">
+                <input type="radio" name="opt" value="${i}" ${checked} onchange="syncAnswer()">
+                <div>
+                    <div>${quizData[currentQ].oE[i]}</div>
+                    <div style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 4px;">${quizData[currentQ].oT[i]}</div>
+                </div>
+            </label>
+        `;
+    }
+    document.getElementById('options-container').innerHTML = optHtml;
+    
+    // Clear scroll position to top of container when moving to a new question
+    document.querySelector('.question-scroll-area').scrollTop = 0;
+    
+    updatePaletteCSS();
+}
+
+function jumpToQuestion(i) {
+    syncAnswer();
+    loadQuestion(i);
+    if(window.innerWidth <= 768) togglePalette();
+}
+
+function saveAndNext() {
+    syncAnswer();
+    status[currentQ] = (answers[currentQ] !== null) ? 2 : 1;
+    if(currentQ < quizData.length - 1) loadQuestion(currentQ + 1);
+    else updatePaletteCSS();
+}
+
+function markAndNext() {
+    syncAnswer();
+    status[currentQ] = (answers[currentQ] !== null) ? 4 : 3;
+    if(currentQ < quizData.length - 1) loadQuestion(currentQ + 1);
+    else updatePaletteCSS();
+}
+
+function clearResponse() {
+    answers[currentQ] = null;
+    status[currentQ] = 1;
+    loadQuestion(currentQ);
+}
+
+function prevQuestion() {
+    syncAnswer();
+    if(currentQ > 0) loadQuestion(currentQ - 1);
+}
+
+function togglePalette() {
+    document.getElementById('palette').classList.toggle('open');
+}
+
+// Timer Logic
+let timeLimit = 30 * 60; // 15 mins
+let timerInterval;
+
+function startTimer() {
+    timerInterval = setInterval(() => {
+        timeLimit--;
+        let m = Math.floor(timeLimit / 60).toString().padStart(2, '0');
+        let s = (timeLimit % 60).toString().padStart(2, '0');
+        document.getElementById('timer').innerText = m + ':' + s;
+        if(timeLimit <= 0) {
+            clearInterval(timerInterval);
+            submitExam();
+        }
+    }, 1000);
+}
+
+// Custom Submit Modals
+function showSubmitConfirm() {
+    syncAnswer();
+    let unattempted = answers.filter(a => a === null).length;
+    let warningTxt = document.getElementById('unanswered-warning');
+    if(unattempted > 0) {
+        warningTxt.innerText = `You have ${unattempted} unattempted questions!`;
+        warningTxt.style.display = 'block';
+    } else {
+        warningTxt.style.display = 'none';
+    }
+    document.getElementById('confirm-modal').style.display = 'flex';
+}
+
+function closeSubmitConfirm() {
+    document.getElementById('confirm-modal').style.display = 'none';
+}
+
+function submitExam() {
+    clearInterval(timerInterval);
+    document.getElementById('confirm-modal').style.display = 'none';
+    syncAnswer();
+    
+    let correct = 0, wrong = 0, unattempted = 0;
+    
+    quizData.forEach((q, i) => {
+        if(answers[i] === null) unattempted++;
+        else if(answers[i] === q.a) correct++;
+        else wrong++;
+    });
+    
+    let score = correct - (wrong * 0.3333);
+    
+    document.getElementById('res-score').innerText = score.toFixed(2);
+    document.getElementById('res-correct').innerText = correct;
+    document.getElementById('res-wrong').innerText = wrong;
+    document.getElementById('res-unattempted').innerText = unattempted;
+    document.getElementById('out-of-text').innerText = `(Out of ${quizData.length})`;
+    switchView('view-results');
+}
+
+// Detailed Review with Tabs
+function showDetailedReview() {
+    let htmlCorrect = '';
+    let htmlWrong = '';
+    let htmlUnattempted = '';
+    
+    quizData.forEach((q, i) => {
+        let isAttempted = answers[i] !== null;
+        let isCorrect = isAttempted && answers[i] === q.a;
+        let cssClass = !isAttempted ? 'unattempted' : (isCorrect ? 'correct' : 'wrong');
+        
+        let chosenText = isAttempted ? q.oE[answers[i]] : "None";
+        let correctText = q.oE[q.a];
+        
+        let qText = q.qE.replace(/\n/g, "<br>");
+        let tagHtml = !isAttempted ? `<span class="answer-tag tag-unattempted">Unattempted</span>` : 
+                      isCorrect ? `<span class="answer-tag tag-correct">Correct (+1.0)</span>` : 
+                      `<span class="answer-tag tag-wrong">Incorrect (-0.33)</span>`;
+                      
+        let explanationText = q.exp || `The correct answer is ${correctText}.`;
+        
+        let itemHtml = `
+            <div class="review-item ${cssClass}">
+                <strong style="font-size: 1.1rem; color: #fff;">Q${i+1}: ${qText}</strong><br>
+                ${tagHtml}
+                <div style="margin-top: 15px; font-size: 0.95rem; display: grid; gap: 8px;">
+                    <div><span style="color: var(--text-secondary)">Your Answer:</span> <span style="color: ${!isAttempted ? '#9e9e9e' : isCorrect ? 'var(--color-answered)' : 'var(--color-not-answered)'}">${chosenText}</span></div>
+                    <div><span style="color: var(--text-secondary)">Correct Answer:</span> <span style="color: var(--color-answered); font-weight: bold;">${correctText}</span></div>
+                </div>
+                <div class="explanation-box">
+                    <strong style="color: var(--primary-cyan);">Explanation:</strong><br>
+                    ${explanationText}
+                </div>
+            </div>
+        `;
+        
+        if (!isAttempted) htmlUnattempted += itemHtml;
+        else if (isCorrect) htmlCorrect += itemHtml;
+        else htmlWrong += itemHtml;
+    });
+    
+    // Inject Content
+    document.getElementById('review-content-correct').innerHTML = htmlCorrect || "<div style='text-align:center; padding: 30px; color: var(--text-secondary);'>No correct answers recorded in this session.</div>";
+    document.getElementById('review-content-wrong').innerHTML = htmlWrong || "<div style='text-align:center; padding: 30px; color: var(--color-answered); font-weight: bold;'>Amazing job! You had no incorrect answers!</div>";
+    document.getElementById('review-content-unattempted').innerHTML = htmlUnattempted || "<div style='text-align:center; padding: 30px; color: var(--text-secondary);'>You attempted every single question. Great effort!</div>";
+    
+    // Setup Tab counts
+    document.getElementById('tab-count-correct').innerText = document.getElementById('res-correct').innerText;
+    document.getElementById('tab-count-wrong').innerText = document.getElementById('res-wrong').innerText;
+    document.getElementById('tab-count-unattempted').innerText = document.getElementById('res-unattempted').innerText;
+    
+    // Display Section
+    document.getElementById('post-exam-actions').style.display = 'none';
+    document.getElementById('detailed-review-section').style.display = 'block';
+    
+    // Default to the first tab that has data
+    if (htmlWrong) switchTab('wrong');
+    else if (htmlCorrect) switchTab('correct');
+    else switchTab('unattempted');
+}
+
+function switchTab(tabId) {
+    // Reset buttons and content visibility
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+    
+    // Activate chosen tab
+    document.querySelector(`.tab-btn[data-tab="${tabId}"]`).classList.add('active');
+    document.getElementById(`review-content-${tabId}`).classList.add('active');
+}
+</script>
+</body>
+</html>
